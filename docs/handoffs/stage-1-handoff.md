@@ -197,6 +197,6 @@ No Stage 1 blocker or unverified acceptance item remains.
 
 ## 11. Next recommended action
 
-Stage 1 is complete and can be submitted to the product owner for acceptance. After explicit product-owner approval only, the next stage is **Stage 2 — Four Production Prototypes**. Do not start Stage 2 or create the Stage 1 completion tag before that approval.
+Stage 1 is complete and can be submitted to the product owner for acceptance. After explicit product-owner approval only, the next stage is **Stage 2 — Prototype 1: Fence Post Spacing**. Do not start Stage 2 or create the Stage 1 completion tag before that approval.
 
 WAITING FOR PRODUCT-OWNER APPROVAL BEFORE ENTERING STAGE 2.
