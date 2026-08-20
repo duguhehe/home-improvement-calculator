@@ -1,0 +1,87 @@
+name: CI
+
+on:
+    pull_request:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+jobs:
+    quality:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        services:
+            mysql:
+                image: mysql:8.4
+                env:
+                    MYSQL_DATABASE: home_improvement_calculator
+                    MYSQL_PASSWORD: ci-only
+                    MYSQL_ROOT_PASSWORD: ci-root-only
+                    MYSQL_USER: homecalc
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd="mysqladmin ping -h 127.0.0.1 -uhomecalc -pci-only"
+                    --health-interval=5s
+                    --health-timeout=5s
+                    --health-retries=20
+            redis:
+                image: redis:7.4-alpine
+                ports:
+                    - 6379:6379
+                options: >-
+                    --health-cmd="redis-cli ping"
+                    --health-interval=5s
+                    --health-timeout=5s
+                    --health-retries=20
+
+        env:
+            APP_ENV: testing
+            APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+            APP_URL: http://localhost
+            CACHE_STORE: redis
+            DB_CONNECTION: mysql
+            DB_DATABASE: home_improvement_calculator
+            DB_HOST: 127.0.0.1
+            DB_PASSWORD: ci-only
+            DB_PORT: 3306
+            DB_USERNAME: homecalc
+            QUEUE_CONNECTION: redis
+            REDIS_CLIENT: predis
+            REDIS_HOST: 127.0.0.1
+            REDIS_PORT: 6379
+            SESSION_DRIVER: redis
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: gitleaks/gitleaks-action@v2
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  extensions: curl, dom, fileinfo, mbstring, openssl, pdo_mysql
+                  coverage: none
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+
+            - run: composer install --no-interaction --prefer-dist --no-progress
+            - run: npm ci
+            - run: php artisan migrate:fresh --seed --force
+            - run: composer format:check
+            - run: php artisan test
+            - run: npm run format:check
+            - run: npm run lint
+            - run: npm run typecheck
+            - run: npm run test
+            - run: npm run build
+            - run: composer audit --no-interaction
+            - run: npm audit --audit-level=high

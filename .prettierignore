@@ -1,0 +1,11 @@
+/bootstrap/cache
+/node_modules
+/public/build
+/storage
+/vendor
+**/*.blade.php
+**/*.php
+composer.lock
+package-lock.json
+Calculator_Codex_Master_Development_Specification.md
+Calculator_Codex_Master_Prompt.md
