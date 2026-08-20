@@ -1,6 +1,7 @@
 /bootstrap/cache
 /node_modules
 /public/build
+/results.sarif
 /storage
 /vendor
 **/*.blade.php

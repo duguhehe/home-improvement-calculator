@@ -19,6 +19,7 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+/results.sarif
 /storage/*.key
 /storage/pail
 /vendor
