@@ -1,5 +1,6 @@
 import type { FieldError, NormalizedInput, NormalizedObject, NormalizedValue, UnitSystem } from './contracts.ts';
 import type {
+    AreaCollectionFieldDefinition,
     CalculatorDefinition,
     FieldDefinition,
     SafeRange,
@@ -60,7 +61,7 @@ function segmentError(field: string, code: string, message: string): FieldError 
 function parseSegmentLength(
     raw: unknown,
     unit: unknown,
-    field: SegmentCollectionFieldDefinition,
+    field: SegmentCollectionFieldDefinition | AreaCollectionFieldDefinition,
     unitSystem: UnitSystem,
     range: SafeRange,
 ): number | null {
@@ -86,6 +87,66 @@ function parseSegmentLength(
     } catch {
         return null;
     }
+}
+
+function normalizeAreaCollection(
+    field: AreaCollectionFieldDefinition,
+    raw: unknown,
+    unitSystem: UnitSystem,
+): { value?: NormalizedValue; errors: readonly FieldError[] } {
+    if (!Array.isArray(raw)) {
+        return {
+            errors: [segmentError(field.key, 'invalid_areas', `${field.label} must be a list of rectangular areas.`)],
+        };
+    }
+    if (raw.length < field.minItems || raw.length > field.maxItems) {
+        return {
+            errors: [
+                segmentError(
+                    field.key,
+                    'area_count',
+                    `${field.label} must contain between ${field.minItems} and ${field.maxItems} areas.`,
+                ),
+            ],
+        };
+    }
+
+    const errors: FieldError[] = [];
+    const areas: NormalizedObject[] = [];
+    raw.forEach((candidate, areaIndex) => {
+        const basePath = `${field.key}.${areaIndex}`;
+        if (!isRecord(candidate)) {
+            errors.push(segmentError(basePath, 'invalid_area', `Area ${areaIndex + 1} is invalid.`));
+            return;
+        }
+
+        const unit = candidate.unit ?? field.defaultUnit[unitSystem];
+        const length = parseSegmentLength(candidate.length, unit, field, unitSystem, field.safeLengthRangeSi);
+        const width = parseSegmentLength(candidate.width, unit, field, unitSystem, field.safeLengthRangeSi);
+        if (length === null) {
+            errors.push(
+                segmentError(
+                    `${basePath}.length`,
+                    'invalid_area_length',
+                    `Area ${areaIndex + 1} length must be a valid supported length.`,
+                ),
+            );
+        }
+        if (width === null) {
+            errors.push(
+                segmentError(
+                    `${basePath}.width`,
+                    'invalid_area_width',
+                    `Area ${areaIndex + 1} width must be a valid supported length.`,
+                ),
+            );
+        }
+        if (length !== null && width !== null) {
+            areas.push({ length, width });
+        }
+    });
+
+    return errors.length > 0 ? { errors } : { value: areas, errors: [] };
 }
 
 function normalizeSegmentCollection(
@@ -240,6 +301,11 @@ function normalizeField(
         return result.errors.length > 0 ? { errors: result.errors } : { value: result.value };
     }
 
+    if (field.kind === 'area_collection') {
+        const result = normalizeAreaCollection(field, raw, unitSystem);
+        return result.errors.length > 0 ? { errors: result.errors } : { value: result.value };
+    }
+
     if (field.kind === 'boolean') {
         if (typeof raw !== 'boolean') {
             return {
@@ -256,6 +322,19 @@ function normalizeField(
             };
         }
         return { value: raw };
+    }
+
+    if (field.kind === 'currency') {
+        if (typeof raw !== 'string' || !/^[A-Za-z]{3}$/.test(raw.trim())) {
+            return {
+                error: {
+                    field: field.key,
+                    code: 'invalid_currency',
+                    message: `${field.label} must be a three-letter currency code such as USD.`,
+                },
+            };
+        }
+        return { value: raw.trim().toUpperCase() };
     }
 
     if (field.kind === 'measurement') {
@@ -316,6 +395,9 @@ function normalizeField(
     }
     if (!isWithinSafeRange(numericValue, field.safeRange)) {
         return { error: rangeError(field, field.safeRange) };
+    }
+    if (field.kind === 'money') {
+        return { value: typeof raw === 'string' ? raw.trim() : numericValue.toString() };
     }
     return { value: numericValue };
 }

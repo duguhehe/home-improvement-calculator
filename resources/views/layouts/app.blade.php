@@ -31,6 +31,7 @@
                     <nav aria-label="Primary navigation">
                         <a class="nav-link" href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Home</a>
                         <a class="nav-link" href="{{ route('calculators.fence-post-spacing').'/' }}" @if (request()->routeIs('calculators.fence-post-spacing')) aria-current="page" @endif>Fence spacing</a>
+                        <a class="nav-link" href="{{ route('calculators.flooring-box').'/' }}" @if (request()->routeIs('calculators.flooring-box')) aria-current="page" @endif>Flooring boxes</a>
                     </nav>
                 </div>
             </header>

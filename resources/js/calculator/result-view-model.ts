@@ -8,6 +8,7 @@ import type {
 } from './contracts.ts';
 import type { CalculatorDefinition } from './definition.ts';
 import { formatWithPolicy } from './precision.ts';
+import { formatMoney } from './purchasing.ts';
 import { convertUnit, getUnitDefinition } from './units.ts';
 
 export type MetricViewModel = Readonly<{
@@ -46,6 +47,17 @@ export function renderCalculationResult(
 ): CalculatorResultViewModel {
     const metrics = new Map(
         result.metrics.map((metric) => {
+            if (metric.unit === 'currency_minor' && metric.currency) {
+                return [
+                    metric.key,
+                    {
+                        key: metric.key,
+                        label: metric.label,
+                        value: formatMoney({ currency: metric.currency, minorUnits: metric.value }),
+                        unit: '',
+                    },
+                ] as const;
+            }
             const displayUnit = metric.displayUnits?.[unitSystem] ?? metric.unit;
             const displayValue = convertUnit(metric.value, metric.unit, displayUnit);
             return [
@@ -60,14 +72,16 @@ export function renderCalculationResult(
         }),
     );
 
-    const sections = definition.renderer.sections.map((section) => ({
-        key: section.key,
-        title: section.title,
-        metrics: section.metricKeys.flatMap((key) => {
-            const metric = metrics.get(key);
-            return metric ? [metric] : [];
-        }),
-    }));
+    const sections = definition.renderer.sections
+        .map((section) => ({
+            key: section.key,
+            title: section.title,
+            metrics: section.metricKeys.flatMap((key) => {
+                const metric = metrics.get(key);
+                return metric ? [metric] : [];
+            }),
+        }))
+        .filter((section) => section.metrics.length > 0);
 
     return {
         ok: result.ok,

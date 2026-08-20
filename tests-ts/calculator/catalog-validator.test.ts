@@ -9,9 +9,9 @@ describe('calculator catalog integrity', () => {
     it('validates definitions, formulas, versions, fields, and golden fixtures', () => {
         expect(validateCalculatorCatalog()).toEqual({
             valid: true,
-            definitions: 2,
-            formulas: 2,
-            fixtures: 4,
+            definitions: 3,
+            formulas: 3,
+            fixtures: 10,
             issues: [],
         });
     });

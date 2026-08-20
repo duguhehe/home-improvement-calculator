@@ -11,6 +11,7 @@ export type FormulaPlugin = Readonly<{
     sourceFile: string;
     inputKeys: readonly string[];
     outputMetricKeys: readonly string[];
+    optionalOutputMetricKeys?: readonly string[];
     calculate: (input: NormalizedInput, context: FormulaExecutionContext) => CalculationResult;
 }>;
 

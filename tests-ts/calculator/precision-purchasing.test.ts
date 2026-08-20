@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { formatWithPolicy, roundWithPolicy } from '../../resources/js/calculator/precision.ts';
-import { calculateCostLine, optimizePackages } from '../../resources/js/calculator/purchasing.ts';
+import {
+    calculateCostLine,
+    formatMoney,
+    optimizePackages,
+    parseMoneyToMinorUnits,
+} from '../../resources/js/calculator/purchasing.ts';
 
 describe('precision and purchasing policies', () => {
     it('applies named practical precision policies', () => {
@@ -42,5 +47,23 @@ describe('precision and purchasing policies', () => {
         expect(() => calculateCostLine('bad', 'Bad', -1, { currency: 'USD', minorUnits: 100 })).toThrow(RangeError);
         expect(() => optimizePackages(1, 0)).toThrow(RangeError);
         expect(() => optimizePackages(Number.NaN, 2)).toThrow(RangeError);
+    });
+
+    it('handles exact package tolerance without underbuying deliberate overages', () => {
+        expect(optimizePackages(20 * (1 + 2e-13), 10)).toMatchObject({
+            requiredQuantity: 20,
+            packageCount: 2,
+            purchaseQuantity: 20,
+        });
+        expect(optimizePackages(20.000001, 10).packageCount).toBe(3);
+    });
+
+    it('parses and formats currency through integer minor units', () => {
+        expect(parseMoneyToMinorUnits('19.99', 'USD')).toEqual({ currency: 'USD', minorUnits: 1999 });
+        expect(parseMoneyToMinorUnits('100', 'JPY')).toEqual({ currency: 'JPY', minorUnits: 100 });
+        expect(formatMoney({ currency: 'USD', minorUnits: 7996 })).toContain('79.96');
+        expect(() => parseMoneyToMinorUnits('19.999', 'USD')).toThrow(RangeError);
+        expect(() => parseMoneyToMinorUnits('-1', 'USD')).toThrow(RangeError);
+        expect(() => parseMoneyToMinorUnits('1,000', 'USD')).toThrow(RangeError);
     });
 });

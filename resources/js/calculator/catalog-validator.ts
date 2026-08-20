@@ -61,13 +61,14 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                 ),
             );
         }
-        if (duplicateValues(plugin.inputKeys).length > 0 || duplicateValues(plugin.outputMetricKeys).length > 0) {
+        const allOutputMetricKeys = [...plugin.outputMetricKeys, ...(plugin.optionalOutputMetricKeys ?? [])];
+        if (duplicateValues(plugin.inputKeys).length > 0 || duplicateValues(allOutputMetricKeys).length > 0) {
             issues.push(issue('duplicate_contract_key', location, 'Formula input and output keys must be unique.'));
         }
         if (
             plugin.inputKeys.length === 0 ||
             plugin.outputMetricKeys.length === 0 ||
-            [...plugin.inputKeys, ...plugin.outputMetricKeys].some((key) => !STABLE_KEY.test(key))
+            [...plugin.inputKeys, ...allOutputMetricKeys].some((key) => !STABLE_KEY.test(key))
         ) {
             issues.push(
                 issue(
@@ -155,7 +156,11 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                     ),
                 );
             }
-            if (field.kind === 'measurement' || field.kind === 'segment_collection') {
+            if (
+                field.kind === 'measurement' ||
+                field.kind === 'segment_collection' ||
+                field.kind === 'area_collection'
+            ) {
                 const safeRange = field.kind === 'measurement' ? field.safeRangeSi : field.safeLengthRangeSi;
                 if (
                     !Number.isFinite(safeRange.min) ||
@@ -211,6 +216,21 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                         ),
                     );
                 }
+                if (
+                    field.kind === 'area_collection' &&
+                    (!Number.isSafeInteger(field.minItems) ||
+                        !Number.isSafeInteger(field.maxItems) ||
+                        field.minItems < 0 ||
+                        field.maxItems < field.minItems)
+                ) {
+                    issues.push(
+                        issue(
+                            'invalid_area_collection',
+                            `${location}.${field.key}`,
+                            'Area collections require safe, ordered item limits.',
+                        ),
+                    );
+                }
             } else if (field.kind === 'select') {
                 const optionValues = field.options.map((option) => option.value);
                 if (
@@ -236,6 +256,9 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                         ),
                     );
                 }
+            } else if (field.kind === 'currency') {
+                // Currency values are normalized and validated against the
+                // registered three-letter currency-code contract at runtime.
             } else {
                 if (
                     !Number.isFinite(field.safeRange.min) ||
@@ -287,7 +310,7 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
             );
         }
         for (const metricKey of renderedMetricKeys) {
-            if (!plugin.outputMetricKeys.includes(metricKey)) {
+            if (![...plugin.outputMetricKeys, ...(plugin.optionalOutputMetricKeys ?? [])].includes(metricKey)) {
                 issues.push(
                     issue(
                         'unknown_renderer_metric',
@@ -349,7 +372,20 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                 (expected.displayUnit !== undefined && viewMetric?.unit !== expected.displayUnit)
             );
         });
-        if (!execution.result.ok || metricMismatch) {
+        const shoppingListMismatch = (fixture.expectedShoppingList ?? []).some((expected) => {
+            const item = execution.result.shoppingList.find((candidate) => candidate.key === expected.key);
+            const tolerance = expected.tolerance ?? 1e-12;
+            return (
+                !item ||
+                Math.abs(item.requiredQuantity - expected.requiredQuantity) > tolerance ||
+                Math.abs(item.purchaseQuantity - expected.purchaseQuantity) > tolerance ||
+                item.packageCount !== expected.packageCount ||
+                (expected.estimatedCostMinor !== undefined &&
+                    item.estimatedCost?.minorUnits !== expected.estimatedCostMinor) ||
+                (expected.currency !== undefined && item.estimatedCost?.currency !== expected.currency)
+            );
+        });
+        if (!execution.result.ok || metricMismatch || shoppingListMismatch) {
             issues.push(
                 issue(
                     'golden_fixture_mismatch',

@@ -45,11 +45,28 @@ function assertFormulaResult(definition: CalculatorDefinition, plugin: FormulaPl
     if (new Set(metricKeys).size !== metricKeys.length) {
         throw new FormulaContractError('Formula result metric keys must be unique.');
     }
-    if (result.ok && [...metricKeys].sort().join('|') !== [...plugin.outputMetricKeys].sort().join('|')) {
-        throw new FormulaContractError('Formula result metrics do not match the registered output contract.');
+    if (result.ok) {
+        const requiredMetrics = new Set(plugin.outputMetricKeys);
+        const allowedMetrics = new Set([...plugin.outputMetricKeys, ...(plugin.optionalOutputMetricKeys ?? [])]);
+        if (
+            plugin.outputMetricKeys.some((key) => !metricKeys.includes(key)) ||
+            metricKeys.some((key) => !allowedMetrics.has(key)) ||
+            requiredMetrics.size !== plugin.outputMetricKeys.length
+        ) {
+            throw new FormulaContractError('Formula result metrics do not match the registered output contract.');
+        }
     }
     if (result.metrics.some((metric) => !Number.isFinite(metric.value))) {
         throw new FormulaContractError('Formula result metrics must contain finite numeric values.');
+    }
+    if (
+        result.metrics.some(
+            (metric) =>
+                (metric.unit === 'currency_minor' && !metric.currency) ||
+                (metric.currency !== undefined && !/^[A-Z]{3}$/.test(metric.currency)),
+        )
+    ) {
+        throw new FormulaContractError('Currency metrics require a valid three-letter currency code.');
     }
     if (result.ok && definition.renderer.visualizationRendererKey !== result.visualization?.rendererKey) {
         throw new FormulaContractError('Formula visualization output does not match the registered renderer.');

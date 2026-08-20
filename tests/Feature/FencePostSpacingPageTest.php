@@ -28,12 +28,10 @@ class FencePostSpacingPageTest extends TestCase
             ->assertDontSee('length=25');
     }
 
-    public function test_home_navigation_exposes_the_stage_two_calculator_without_stage_three_routes(): void
+    public function test_home_navigation_keeps_the_stage_two_calculator_available(): void
     {
         $this->get('/')
             ->assertOk()
             ->assertSee(route('calculators.fence-post-spacing'));
-
-        $this->get('/flooring/flooring-box-calculator/')->assertNotFound();
     }
 }

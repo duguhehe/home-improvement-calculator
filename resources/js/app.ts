@@ -23,3 +23,9 @@ if (document.querySelector('[data-fence-post-spacing-calculator]')) {
         mountFencePostSpacingCalculator();
     });
 }
+
+if (document.querySelector('[data-flooring-box-calculator]')) {
+    void import('./calculator/pages/flooring-box.ts').then(({ mountFlooringBoxCalculator }) => {
+        mountFlooringBoxCalculator();
+    });
+}

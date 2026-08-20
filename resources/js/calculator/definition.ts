@@ -45,6 +45,22 @@ export type BooleanFieldDefinition = BaseField &
         defaultValue: boolean;
     }>;
 
+export type CurrencyFieldDefinition = BaseField &
+    Readonly<{
+        kind: 'currency';
+    }>;
+
+export type AreaCollectionFieldDefinition = BaseField &
+    Readonly<{
+        kind: 'area_collection';
+        minItems: number;
+        maxItems: number;
+        safeLengthRangeSi: SafeRange;
+        units: Readonly<Record<UnitSystem, readonly UnitCode[]>>;
+        defaultUnit: Readonly<Record<UnitSystem, UnitCode>>;
+        imperialFormat?: 'decimal' | 'feet_inches';
+    }>;
+
 export type SegmentCollectionFieldDefinition = BaseField &
     Readonly<{
         kind: 'segment_collection';
@@ -63,7 +79,9 @@ export type FieldDefinition =
     | MeasurementFieldDefinition
     | SelectFieldDefinition
     | BooleanFieldDefinition
-    | SegmentCollectionFieldDefinition;
+    | SegmentCollectionFieldDefinition
+    | CurrencyFieldDefinition
+    | AreaCollectionFieldDefinition;
 
 export type ResultSectionDefinition = Readonly<{
     key: string;

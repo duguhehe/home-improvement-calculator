@@ -62,6 +62,7 @@ export type ResultMetric = Readonly<{
     unit: UnitCode;
     displayUnits?: Partial<Record<UnitSystem, UnitCode>>;
     precision: PrecisionPolicyKey;
+    currency?: string;
 }>;
 
 export type MaterialRef = VersionRef &

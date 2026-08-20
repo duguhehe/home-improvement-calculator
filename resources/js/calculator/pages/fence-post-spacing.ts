@@ -3,15 +3,15 @@ import {
     trackAllowedCalculatorEvent,
     type CalculatorAnalyticsAdapter,
 } from '../analytics.ts';
-import type { FieldError, UnitSystem } from '../contracts.ts';
+import type { UnitSystem } from '../contracts.ts';
+import { createCalculatorEngineFor } from '../create-engine.ts';
 import { FENCE_POST_SPACING_DEFINITION } from '../definitions/fence-post-spacing.ts';
 import { CalculatorEngine } from '../engine.ts';
-import { parseFeetInches } from '../feet-inches.ts';
 import { LINEAR_EQUAL_SPACING_FORMULA } from '../formulas/linear-equal-spacing-v1.ts';
-import { DefinitionRegistry, FormulaRegistry } from '../registry.ts';
-import { fromSi, toSi } from '../units.ts';
-import { parseFiniteDecimal } from '../validation.ts';
+import { clearErrors, element, fieldError, inputHelp, showErrors } from '../ui/calculator-dom.ts';
 import { createFencePostSpacingVisualizationViewModel } from '../visualizations/fence-post-spacing.ts';
+import { convertLengthInput } from '../ui/length-input.ts';
+import { appendMetricSections, appendResultDetails } from '../ui/result-dom.ts';
 
 type PreservedSegment = Readonly<{
     length: string;
@@ -23,68 +23,11 @@ type PreservedSegment = Readonly<{
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
 function createFencePostSpacingEngine(): CalculatorEngine {
-    const definitions = new DefinitionRegistry();
-    const formulas = new FormulaRegistry();
-    definitions.register(FENCE_POST_SPACING_DEFINITION);
-    formulas.register(LINEAR_EQUAL_SPACING_FORMULA);
-    return new CalculatorEngine(definitions, formulas);
-}
-
-function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string): HTMLElementTagNameMap[K] {
-    const created = document.createElement(tag);
-    if (className) {
-        created.className = className;
-    }
-    return created;
+    return createCalculatorEngineFor(FENCE_POST_SPACING_DEFINITION, LINEAR_EQUAL_SPACING_FORMULA);
 }
 
 function svgElement<K extends keyof SVGElementTagNameMap>(tag: K): SVGElementTagNameMap[K] {
     return document.createElementNS(SVG_NAMESPACE, tag);
-}
-
-function inputHelp(id: string, text: string): HTMLParagraphElement {
-    const help = element('p', 'calculator-help');
-    help.id = `${id}-help`;
-    help.textContent = text;
-    return help;
-}
-
-function fieldError(id: string): HTMLParagraphElement {
-    const error = element('p', 'calculator-field-error');
-    error.id = `${id}-error`;
-    error.hidden = true;
-    return error;
-}
-
-function inputLengthToMetres(raw: string, unitSystem: UnitSystem): number | null {
-    if (raw.trim() === '') {
-        return null;
-    }
-    if (unitSystem === 'imperial') {
-        const parsed = parseFeetInches(raw);
-        return parsed.ok ? parsed.metres : null;
-    }
-    const numeric = parseFiniteDecimal(raw);
-    return numeric === null ? null : toSi(numeric, 'm');
-}
-
-function metresToInput(metres: number, unitSystem: UnitSystem): string {
-    if (unitSystem === 'metric') {
-        return String(Number(fromSi(metres, 'm').toFixed(6)));
-    }
-    const totalInches = fromSi(metres, 'in');
-    let feet = Math.floor(totalInches / 12);
-    let inches = Number((totalInches - feet * 12).toFixed(6));
-    if (inches >= 12) {
-        feet += 1;
-        inches = 0;
-    }
-    return `${feet} ft ${inches} in`;
-}
-
-function convertLine(raw: string, from: UnitSystem, to: UnitSystem): string {
-    const metres = inputLengthToMetres(raw.trim(), from);
-    return metres === null ? raw : metresToInput(metres, to);
 }
 
 function convertMultiline(raw: string, from: UnitSystem, to: UnitSystem, reserved: boolean): string {
@@ -92,13 +35,13 @@ function convertMultiline(raw: string, from: UnitSystem, to: UnitSystem, reserve
         .split(/\r?\n/)
         .map((line) => {
             if (!reserved || line.trim() === '') {
-                return convertLine(line, from, to);
+                return convertLengthInput(line, from, to);
             }
             const [start, width, ...rest] = line.split('|');
             if (start === undefined || width === undefined || rest.length > 0) {
                 return line;
             }
-            return `${convertLine(start, from, to)} | ${convertLine(width, from, to)}`;
+            return `${convertLengthInput(start, from, to)} | ${convertLengthInput(width, from, to)}`;
         })
         .join('\n');
 }
@@ -256,56 +199,6 @@ function rawInput(
     };
 }
 
-function associatedControl(form: HTMLFormElement, path: string): HTMLElement | null {
-    const controls = [...form.querySelectorAll<HTMLElement>('[data-field-path]')];
-    return (
-        controls.find((control) => control.dataset.fieldPath === path) ??
-        controls
-            .filter((control) => path.startsWith(`${control.dataset.fieldPath ?? ''}.`))
-            .sort((left, right) => (right.dataset.fieldPath?.length ?? 0) - (left.dataset.fieldPath?.length ?? 0))[0] ??
-        null
-    );
-}
-
-function clearErrors(form: HTMLFormElement, summary: HTMLElement): void {
-    summary.hidden = true;
-    summary.replaceChildren();
-    for (const control of form.querySelectorAll<HTMLElement>('[aria-invalid="true"]')) {
-        control.removeAttribute('aria-invalid');
-    }
-    for (const error of form.querySelectorAll<HTMLElement>('.calculator-field-error')) {
-        error.hidden = true;
-        error.textContent = '';
-    }
-}
-
-function showErrors(form: HTMLFormElement, summary: HTMLElement, errors: readonly FieldError[]): void {
-    clearErrors(form, summary);
-    const heading = element('p');
-    heading.textContent = 'Please correct the following:';
-    const list = element('ul');
-    errors.forEach((error) => {
-        const item = element('li');
-        const link = element('a');
-        const control = associatedControl(form, error.field);
-        link.href = control?.id ? `#${control.id}` : '#fence-segments';
-        link.textContent = error.message;
-        item.append(link);
-        list.append(item);
-        if (control) {
-            control.setAttribute('aria-invalid', 'true');
-            const inline = control.parentElement?.querySelector<HTMLElement>('.calculator-field-error');
-            if (inline) {
-                inline.textContent = error.message;
-                inline.hidden = false;
-            }
-        }
-    });
-    summary.append(heading, list);
-    summary.hidden = false;
-    summary.focus();
-}
-
 function renderVisualization(
     container: HTMLElement,
     rendererKey: string,
@@ -401,22 +294,7 @@ function renderResult(
     const heading = element('h2');
     heading.textContent = execution.viewModel.statusMessage;
     container.append(heading);
-    execution.viewModel.sections.forEach((section) => {
-        const block = element('section', 'calculator-result-section');
-        const title = element('h3');
-        title.textContent = section.title;
-        block.append(title);
-        section.metrics.forEach((metric) => {
-            const row = element('p', 'calculator-result-metric');
-            const label = element('span');
-            label.textContent = metric.label;
-            const value = element('strong');
-            value.textContent = `${metric.value} ${metric.unit}`.trim();
-            row.append(label, value);
-            block.append(row);
-        });
-        container.append(block);
-    });
+    appendMetricSections(container, execution.viewModel);
 
     const visualization = execution.viewModel.visualization;
     if (visualization) {
@@ -424,39 +302,7 @@ function renderResult(
         renderVisualization(block, visualization.rendererKey, visualization.data, unitSystem);
         container.append(block);
     }
-    if (execution.viewModel.warnings.length > 0) {
-        const warnings = element('section', 'calculator-result-section');
-        const title = element('h3');
-        title.textContent = 'Warnings';
-        const list = element('ul', 'calculator-message-list');
-        execution.viewModel.warnings.forEach((warning) => {
-            const item = element('li', `is-${warning.severity}`);
-            item.textContent = warning.message;
-            list.append(item);
-        });
-        warnings.append(title, list);
-        container.append(warnings);
-    }
-    const notes = element('section', 'calculator-result-section calculator-result-notes');
-    const notesTitle = element('h3');
-    notesTitle.textContent = 'Method and assumptions';
-    const steps = element('ol');
-    execution.viewModel.steps.forEach((step) => {
-        const item = element('li');
-        item.textContent = step;
-        steps.append(item);
-    });
-    const assumptions = element('ul');
-    execution.viewModel.assumptions.forEach((assumption) => {
-        const item = element('li');
-        item.textContent = assumption;
-        assumptions.append(item);
-    });
-    notes.append(notesTitle, steps, assumptions);
-    container.append(notes);
-    const provenance = element('p', 'calculator-provenance');
-    provenance.textContent = `Formula provenance: ${execution.viewModel.provenanceLabel}`;
-    container.append(provenance);
+    appendResultDetails(container, execution.viewModel);
     container.hidden = false;
 }
 
@@ -591,11 +437,11 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         const next = target.value as UnitSystem;
         const converted = readSegments(segmentList).map((segment) => ({
             ...segment,
-            length: convertLine(segment.length, unitSystem, next),
+            length: convertLengthInput(segment.length, unitSystem, next),
             reservedSpans: convertMultiline(segment.reservedSpans, unitSystem, next, true),
             fixedPositions: convertMultiline(segment.fixedPositions, unitSystem, next, false),
         }));
-        spacingInput.value = convertLine(spacingInput.value, unitSystem, next);
+        spacingInput.value = convertLengthInput(spacingInput.value, unitSystem, next);
         unitSystem = next;
         spacingInput.placeholder = next === 'imperial' ? 'e.g., 8 ft' : 'e.g., 2.4';
         renderSegments(converted);
@@ -619,7 +465,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
             unitSystem,
         );
         if (!execution.result.ok) {
-            showErrors(form, summary, execution.viewModel.errors);
+            showErrors(form, summary, execution.viewModel.errors, 'fence-segments');
             result.hidden = true;
             trackAllowedCalculatorEvent(analytics, FENCE_POST_SPACING_DEFINITION.analyticsEvents, {
                 name: 'calculation_validation_failed',

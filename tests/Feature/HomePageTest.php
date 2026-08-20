@@ -20,10 +20,11 @@ class HomePageTest extends TestCase
             ->assertSee('Skip to content');
     }
 
-    public function test_only_the_approved_stage_two_calculator_route_is_exposed(): void
+    public function test_only_approved_prototype_routes_are_exposed(): void
     {
         $this->get('/fence/fence-post-spacing-calculator/')->assertOk();
-        $this->get('/flooring/flooring-box-calculator/')->assertNotFound();
+        $this->get('/flooring/flooring-box-calculator/')->assertOk();
+        $this->get('/drywall/drywall-screw-calculator/')->assertNotFound();
     }
 
     public function test_private_storage_routes_are_not_exposed_in_stage_zero(): void

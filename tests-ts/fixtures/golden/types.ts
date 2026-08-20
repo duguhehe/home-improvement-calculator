@@ -16,4 +16,13 @@ export type GoldenFixture = Readonly<{
     unitSystem: UnitSystem;
     input: Readonly<Record<string, unknown>>;
     expectedMetrics: readonly GoldenMetricExpectation[];
+    expectedShoppingList?: readonly Readonly<{
+        key: string;
+        requiredQuantity: number;
+        purchaseQuantity: number;
+        packageCount: number;
+        estimatedCostMinor?: number;
+        currency?: string;
+        tolerance?: number;
+    }>[];
 }>;
