@@ -271,7 +271,7 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
         }
     }
 
-    for (const duplicate of duplicateValues(STAGE1_DUMMY_GOLDEN_FIXTURES.map((fixture) => fixture.key))) {
+    for (const duplicate of duplicateValues(STAGE1_DUMMY_GOLDEN_FIXTURES.map((fixture) => fixture.id))) {
         issues.push(issue('duplicate_fixture', duplicate, `Golden fixture ${duplicate} is registered more than once.`));
     }
 
@@ -280,17 +280,15 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
         const definition = CALCULATOR_DEFINITIONS.find((candidate) => candidate.key === fixture.calculatorKey);
         if (!definition) {
             issues.push(
-                issue('fixture_definition_missing', fixture.key, 'Golden fixture references an unknown definition.'),
+                issue('fixture_definition_missing', fixture.id, 'Golden fixture references an unknown definition.'),
             );
             continue;
         }
         if (definition.version !== fixture.definitionVersion) {
-            issues.push(
-                issue('fixture_definition_version', fixture.key, 'Golden fixture definition version is stale.'),
-            );
+            issues.push(issue('fixture_definition_version', fixture.id, 'Golden fixture definition version is stale.'));
         }
         if (definition.formula.key !== fixture.formula.key || definition.formula.version !== fixture.formula.version) {
-            issues.push(issue('fixture_formula_version', fixture.key, 'Golden fixture formula version is stale.'));
+            issues.push(issue('fixture_formula_version', fixture.id, 'Golden fixture formula version is stale.'));
         }
 
         const execution = engine.calculate(fixture.calculatorKey, fixture.input, fixture.unitSystem);
@@ -308,7 +306,7 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
             issues.push(
                 issue(
                     'golden_fixture_mismatch',
-                    fixture.key,
+                    fixture.id,
                     'Golden fixture output does not match the calculator pipeline.',
                 ),
             );

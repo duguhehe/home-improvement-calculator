@@ -9,7 +9,7 @@ import { DefinitionRegistry, FormulaRegistry } from '../../resources/js/calculat
 import { STAGE1_DUMMY_GOLDEN_FIXTURES } from '../fixtures/golden/stage1-dummy.ts';
 
 describe('definition to renderer pipeline', () => {
-    it.each(STAGE1_DUMMY_GOLDEN_FIXTURES)('passes golden fixture $key', (fixture) => {
+    it.each(STAGE1_DUMMY_GOLDEN_FIXTURES)('passes golden fixture $id', (fixture) => {
         expect(globalThis.document).toBeUndefined();
         const execution = createCalculatorEngine().calculate(fixture.calculatorKey, fixture.input, fixture.unitSystem);
         const metric = execution.result.metrics.find((candidate) => candidate.key === fixture.expected.metricKey);

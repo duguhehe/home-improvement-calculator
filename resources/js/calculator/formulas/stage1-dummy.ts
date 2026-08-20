@@ -1,12 +1,13 @@
 import type { CalculationResult } from '../contracts.ts';
 import type { FormulaPlugin } from '../plugin.ts';
+import { STAGE1_DUMMY_FORMULA_ID, STAGE1_DUMMY_METRIC_ID } from '../stage1-dummy-identifiers.ts';
 
 export const STAGE1_DUMMY_FORMULA: FormulaPlugin = {
-    key: 'stage1_dummy_passthrough',
+    key: STAGE1_DUMMY_FORMULA_ID,
     version: '1.0.0',
     sourceFile: 'resources/js/calculator/formulas/stage1-dummy.ts',
     inputKeys: ['project_length'],
-    outputMetricKeys: ['normalized_length'],
+    outputMetricKeys: [STAGE1_DUMMY_METRIC_ID],
     calculate(input, context): CalculationResult {
         const length = input.project_length;
         if (typeof length !== 'number' || !Number.isFinite(length)) {
@@ -16,11 +17,11 @@ export const STAGE1_DUMMY_FORMULA: FormulaPlugin = {
         return {
             ok: true,
             calculatorKey: context.calculatorKey,
-            formula: { key: 'stage1_dummy_passthrough', version: '1.0.0' },
+            formula: { key: STAGE1_DUMMY_FORMULA_ID, version: '1.0.0' },
             unitSystem: context.unitSystem,
             metrics: [
                 {
-                    key: 'normalized_length',
+                    key: STAGE1_DUMMY_METRIC_ID,
                     label: 'Normalized length',
                     value: length,
                     unit: 'm',
@@ -38,7 +39,7 @@ export const STAGE1_DUMMY_FORMULA: FormulaPlugin = {
             warnings: [],
             errors: [],
             provenance: {
-                formula: { key: 'stage1_dummy_passthrough', version: '1.0.0' },
+                formula: { key: STAGE1_DUMMY_FORMULA_ID, version: '1.0.0' },
                 rules: [],
                 materials: [],
             },

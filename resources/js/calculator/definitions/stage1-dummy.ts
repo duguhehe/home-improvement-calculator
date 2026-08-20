@@ -1,13 +1,18 @@
 import type { CalculatorDefinition } from '../definition.ts';
+import {
+    STAGE1_DUMMY_DEFINITION_ID,
+    STAGE1_DUMMY_FORMULA_ID,
+    STAGE1_DUMMY_METRIC_ID,
+} from '../stage1-dummy-identifiers.ts';
 
 export const STAGE1_DUMMY_DEFINITION: CalculatorDefinition = {
-    key: 'stage1_dummy_preview',
+    key: STAGE1_DUMMY_DEFINITION_ID,
     version: '1.0.0',
     title: 'Calculator Core Preview',
     description: 'A development-only fixture that exercises the universal calculation pipeline.',
     route: '/__dev/calculator-preview',
     visibility: 'development',
-    formula: { key: 'stage1_dummy_passthrough', version: '1.0.0' },
+    formula: { key: STAGE1_DUMMY_FORMULA_ID, version: '1.0.0' },
     unitSystems: ['imperial', 'metric'],
     defaultUnitSystem: 'imperial',
     fields: [
@@ -29,6 +34,6 @@ export const STAGE1_DUMMY_DEFINITION: CalculatorDefinition = {
     rules: [],
     materials: [],
     renderer: {
-        sections: [{ key: 'primary', title: 'Normalized result', metricKeys: ['normalized_length'] }],
+        sections: [{ key: 'primary', title: 'Normalized result', metricKeys: [STAGE1_DUMMY_METRIC_ID] }],
     },
 };
