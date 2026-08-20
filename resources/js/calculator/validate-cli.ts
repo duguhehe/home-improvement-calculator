@@ -34,8 +34,9 @@ const asJson = process.argv.includes('--json');
 if (asJson) {
     process.stdout.write(`${JSON.stringify(finalReport)}\n`);
 } else if (finalReport.valid) {
+    const plural = (count: number, singular: string): string => `${count} ${singular}${count === 1 ? '' : 's'}`;
     process.stdout.write(
-        `Calculator catalog valid: ${finalReport.definitions} definition, ${finalReport.formulas} formula, ${finalReport.fixtures} fixtures.\n`,
+        `Calculator catalog valid: ${plural(finalReport.definitions, 'definition')}, ${plural(finalReport.formulas, 'formula')}, ${plural(finalReport.fixtures, 'fixture')}.\n`,
     );
 } else {
     for (const validationIssue of finalReport.issues) {

@@ -136,6 +136,12 @@ a {
     text-decoration: none;
 }
 
+.header-inner nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
 .nav-link:hover,
 .nav-link:focus-visible,
 .nav-link[aria-current='page'] {
@@ -649,6 +655,310 @@ h3 {
     font-size: 0.78rem;
 }
 
+.calculator-page-hero {
+    padding-block: 1.25rem 4rem;
+    background: radial-gradient(circle at 90% 5%, rgb(185 97 49 / 12%), transparent 24rem), var(--color-canvas);
+}
+
+.breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    color: var(--color-muted);
+    font-size: 0.82rem;
+    list-style: none;
+}
+
+.breadcrumb li + li::before {
+    margin-right: 0.45rem;
+    color: var(--color-copper);
+    content: '/';
+}
+
+.breadcrumb a {
+    color: inherit;
+}
+
+.calculator-page-heading {
+    max-width: 48rem;
+    padding-block: 2.5rem 2rem;
+}
+
+.calculator-page-heading h1 {
+    max-width: 15ch;
+    margin: 0;
+    font-size: clamp(2.45rem, 8vw, 4.75rem);
+    font-weight: 720;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+}
+
+.calculator-page-heading > p:last-child {
+    max-width: 42rem;
+    margin: 1.25rem 0 0;
+    color: var(--color-muted);
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    line-height: 1.65;
+}
+
+.calculator-loading,
+.calculator-noscript {
+    border-left: 0.25rem solid var(--color-copper);
+    background: var(--color-paper);
+    padding: 1rem;
+}
+
+.fence-calculator-grid {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.fence-segments-heading,
+.fence-segment-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.fence-segments-heading {
+    margin-top: 2rem;
+    border-top: 1px solid var(--color-line);
+    padding-top: 1.5rem;
+}
+
+.fence-segments-heading h2,
+.fence-segment-header h3,
+.fence-layout-segment h4 {
+    margin: 0;
+}
+
+.fence-add-button {
+    flex: 0 0 auto;
+    margin-top: 0;
+}
+
+.fence-add-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.fence-segment-list {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.fence-segment-card {
+    display: grid;
+    gap: 1.15rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: var(--color-canvas);
+    padding: 1rem;
+}
+
+.fence-text-button {
+    min-height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: #a33220;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+}
+
+.fence-check-field {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+    min-height: 2.75rem;
+    cursor: pointer;
+}
+
+.fence-check-field input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.1rem;
+    accent-color: var(--color-forest);
+}
+
+.fence-check-field span {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.fence-check-field small {
+    color: var(--color-muted);
+    line-height: 1.45;
+}
+
+.fence-advanced {
+    border-top: 1px solid var(--color-line);
+    padding-top: 0.9rem;
+}
+
+.fence-advanced summary,
+.fence-position-list summary {
+    min-height: 2.75rem;
+    color: var(--color-forest);
+    cursor: pointer;
+    font-weight: 750;
+}
+
+.fence-advanced[open] {
+    display: grid;
+    gap: 1rem;
+}
+
+.fence-multiline-control {
+    min-height: 6.5rem;
+    resize: vertical;
+}
+
+.fence-primary-field {
+    margin-top: 1.5rem;
+}
+
+.fence-calculator-result {
+    margin-top: 0;
+}
+
+.fence-layout-segment {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--color-line);
+    padding-top: 1.25rem;
+}
+
+.fence-layout svg {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 0.4rem;
+    background: var(--color-canvas);
+}
+
+.fence-layout-line {
+    stroke: var(--color-forest);
+    stroke-width: 0.7;
+}
+
+.fence-layout-post {
+    fill: var(--color-copper);
+    stroke: white;
+    stroke-width: 0.45;
+}
+
+.fence-layout-reserved {
+    fill: rgb(163 50 32 / 18%);
+    stroke: #a33220;
+    stroke-width: 0.35;
+}
+
+.fence-spacing-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.fence-spacing-table caption {
+    padding-bottom: 0.45rem;
+    font-weight: 750;
+    text-align: left;
+}
+
+.fence-spacing-table th,
+.fence-spacing-table td {
+    border-bottom: 1px solid var(--color-line);
+    padding: 0.6rem 0.35rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+.fence-position-list p {
+    overflow-wrap: anywhere;
+    color: var(--color-muted);
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+.calculator-message-list,
+.calculator-result-notes ol,
+.calculator-result-notes ul {
+    display: grid;
+    gap: 0.55rem;
+    padding-left: 1.25rem;
+    line-height: 1.55;
+}
+
+.calculator-message-list .is-caution,
+.calculator-message-list .is-critical {
+    color: #8b2b1c;
+}
+
+.calculator-content-section {
+    padding-block: 4rem;
+    border-top: 1px solid var(--color-line);
+}
+
+.calculator-content-grid {
+    display: grid;
+    gap: 2rem;
+}
+
+.calculator-content-grid h2 {
+    max-width: 18ch;
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+}
+
+.calculator-content-grid article > p:not(.eyebrow),
+.content-callout p,
+.content-steps,
+.content-list {
+    color: var(--color-muted);
+    line-height: 1.7;
+}
+
+.content-steps,
+.content-list {
+    display: grid;
+    gap: 0.65rem;
+    padding-left: 1.25rem;
+}
+
+.content-callout {
+    align-self: start;
+    border-left: 0.3rem solid var(--color-copper);
+    background: var(--color-paper);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-card);
+}
+
+.content-callout h2 {
+    font-size: 1.35rem;
+}
+
+.calculator-method-section {
+    background: var(--color-paper);
+}
+
+.formula-version {
+    font-size: 0.85rem;
+}
+
 :focus-visible {
     outline: 3px solid var(--color-copper);
     outline-offset: 3px;
@@ -688,6 +998,16 @@ h3 {
     .calculator-form,
     .calculator-result {
         padding: 2rem;
+    }
+
+    .fence-calculator-grid {
+        grid-template-columns: minmax(0, 0.95fr) minmax(22rem, 1.05fr);
+        gap: 2rem;
+    }
+
+    .calculator-content-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4rem;
     }
 }
 

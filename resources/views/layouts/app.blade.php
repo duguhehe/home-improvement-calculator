@@ -7,6 +7,9 @@
         @hasSection('robots')
             <meta name="robots" content="@yield('robots')">
         @endif
+        @hasSection('canonical')
+            <link rel="canonical" href="@yield('canonical')">
+        @endif
 
         <title>@yield('title', config('app.name'))</title>
 
@@ -27,6 +30,7 @@
 
                     <nav aria-label="Primary navigation">
                         <a class="nav-link" href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Home</a>
+                        <a class="nav-link" href="{{ route('calculators.fence-post-spacing').'/' }}" @if (request()->routeIs('calculators.fence-post-spacing')) aria-current="page" @endif>Fence spacing</a>
                     </nav>
                 </div>
             </header>

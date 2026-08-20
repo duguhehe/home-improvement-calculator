@@ -1,5 +1,10 @@
-import type { FieldError, NormalizedInput, NormalizedValue, UnitSystem } from './contracts.ts';
-import type { CalculatorDefinition, FieldDefinition, SafeRange } from './definition.ts';
+import type { FieldError, NormalizedInput, NormalizedObject, NormalizedValue, UnitSystem } from './contracts.ts';
+import type {
+    CalculatorDefinition,
+    FieldDefinition,
+    SafeRange,
+    SegmentCollectionFieldDefinition,
+} from './definition.ts';
 import { parseFeetInches } from './feet-inches.ts';
 import { getUnitDefinition, toSi } from './units.ts';
 
@@ -44,16 +49,195 @@ function rangeError(field: FieldDefinition, range: SafeRange): FieldError {
     };
 }
 
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function segmentError(field: string, code: string, message: string): FieldError {
+    return { field, code, message };
+}
+
+function parseSegmentLength(
+    raw: unknown,
+    unit: unknown,
+    field: SegmentCollectionFieldDefinition,
+    unitSystem: UnitSystem,
+    range: SafeRange,
+): number | null {
+    if (unitSystem === 'imperial' && field.imperialFormat === 'feet_inches') {
+        const parsed = parseFeetInches(raw);
+        return parsed.ok && isWithinSafeRange(parsed.metres, range) ? parsed.metres : null;
+    }
+
+    const numeric = parseFiniteDecimal(raw);
+    const unitCode = unit ?? field.defaultUnit[unitSystem];
+    if (
+        numeric === null ||
+        typeof unitCode !== 'string' ||
+        !field.units[unitSystem].includes(unitCode as never) ||
+        getUnitDefinition(unitCode as never).category !== 'length'
+    ) {
+        return null;
+    }
+
+    try {
+        const metres = toSi(numeric, unitCode as never);
+        return isWithinSafeRange(metres, range) ? metres : null;
+    } catch {
+        return null;
+    }
+}
+
+function normalizeSegmentCollection(
+    field: SegmentCollectionFieldDefinition,
+    raw: unknown,
+    unitSystem: UnitSystem,
+): { value?: NormalizedValue; errors: readonly FieldError[] } {
+    if (!Array.isArray(raw)) {
+        return {
+            errors: [segmentError(field.key, 'invalid_segments', `${field.label} must be a list of fence segments.`)],
+        };
+    }
+    if (raw.length < field.minItems || raw.length > field.maxItems) {
+        return {
+            errors: [
+                segmentError(
+                    field.key,
+                    'segment_count',
+                    `${field.label} must contain between ${field.minItems} and ${field.maxItems} segments.`,
+                ),
+            ],
+        };
+    }
+
+    const errors: FieldError[] = [];
+    const segments: NormalizedObject[] = [];
+
+    raw.forEach((candidate, segmentIndex) => {
+        const basePath = `${field.key}.${segmentIndex}`;
+        if (!isRecord(candidate)) {
+            errors.push(segmentError(basePath, 'invalid_segment', `Segment ${segmentIndex + 1} is invalid.`));
+            return;
+        }
+
+        const unit = candidate.unit ?? field.defaultUnit[unitSystem];
+        const length = parseSegmentLength(candidate.length, unit, field, unitSystem, field.safeLengthRangeSi);
+        if (length === null) {
+            errors.push(
+                segmentError(
+                    `${basePath}.length`,
+                    'invalid_segment_length',
+                    `Segment ${segmentIndex + 1} length must be a valid supported length.`,
+                ),
+            );
+        }
+
+        const sharedStart = candidate.shared_start ?? false;
+        if (typeof sharedStart !== 'boolean' || (segmentIndex === 0 && sharedStart)) {
+            errors.push(
+                segmentError(
+                    `${basePath}.shared_start`,
+                    'invalid_shared_start',
+                    segmentIndex === 0
+                        ? 'The first segment cannot share its start with a previous segment.'
+                        : `Segment ${segmentIndex + 1} shared-corner setting is invalid.`,
+                ),
+            );
+        }
+
+        const rawReserved = candidate.reserved_spans ?? [];
+        const reservedSpans: NormalizedObject[] = [];
+        if (!Array.isArray(rawReserved) || rawReserved.length > field.maxReservedSpans) {
+            errors.push(
+                segmentError(
+                    `${basePath}.reserved_spans`,
+                    'reserved_span_count',
+                    `Segment ${segmentIndex + 1} supports up to ${field.maxReservedSpans} reserved spans.`,
+                ),
+            );
+        } else {
+            rawReserved.forEach((span, spanIndex) => {
+                const spanPath = `${basePath}.reserved_spans.${spanIndex}`;
+                if (!isRecord(span)) {
+                    errors.push(segmentError(spanPath, 'invalid_reserved_span', 'Reserved span is invalid.'));
+                    return;
+                }
+                const start = parseSegmentLength(span.start, unit, field, unitSystem, {
+                    min: 0,
+                    max: field.safeLengthRangeSi.max,
+                });
+                const width = parseSegmentLength(span.width, unit, field, unitSystem, field.safeLengthRangeSi);
+                if (start === null) {
+                    errors.push(
+                        segmentError(`${spanPath}.start`, 'invalid_reserved_start', 'Reserved span start is invalid.'),
+                    );
+                }
+                if (width === null) {
+                    errors.push(
+                        segmentError(`${spanPath}.width`, 'invalid_reserved_width', 'Reserved span width is invalid.'),
+                    );
+                }
+                if (start !== null && width !== null) {
+                    reservedSpans.push({ start, width });
+                }
+            });
+        }
+
+        const rawFixed = candidate.fixed_positions ?? [];
+        const fixedPositions: number[] = [];
+        if (!Array.isArray(rawFixed) || rawFixed.length > field.maxFixedPositions) {
+            errors.push(
+                segmentError(
+                    `${basePath}.fixed_positions`,
+                    'fixed_position_count',
+                    `Segment ${segmentIndex + 1} supports up to ${field.maxFixedPositions} fixed post positions.`,
+                ),
+            );
+        } else {
+            rawFixed.forEach((position, positionIndex) => {
+                const parsed = parseSegmentLength(position, unit, field, unitSystem, field.safeLengthRangeSi);
+                if (parsed === null) {
+                    errors.push(
+                        segmentError(
+                            `${basePath}.fixed_positions.${positionIndex}`,
+                            'invalid_fixed_position',
+                            'Fixed post position is invalid.',
+                        ),
+                    );
+                } else {
+                    fixedPositions.push(parsed);
+                }
+            });
+        }
+
+        if (length !== null && typeof sharedStart === 'boolean') {
+            segments.push({
+                length,
+                shared_start: sharedStart,
+                reserved_spans: reservedSpans,
+                fixed_positions: fixedPositions,
+            });
+        }
+    });
+
+    return errors.length > 0 ? { errors } : { value: segments, errors: [] };
+}
+
 function normalizeField(
     field: FieldDefinition,
     rawInput: RawCalculatorInput,
     unitSystem: UnitSystem,
-): { value?: NormalizedValue; error?: FieldError } {
+): { value?: NormalizedValue; error?: FieldError; errors?: readonly FieldError[] } {
     const raw = rawInput[field.key];
     const missing = raw === undefined || raw === null || (typeof raw === 'string' && raw.trim() === '');
 
     if (missing) {
         return field.required ? { error: requiredError(field) } : {};
+    }
+
+    if (field.kind === 'segment_collection') {
+        const result = normalizeSegmentCollection(field, raw, unitSystem);
+        return result.errors.length > 0 ? { errors: result.errors } : { value: result.value };
     }
 
     if (field.kind === 'boolean') {
@@ -156,6 +340,8 @@ export function normalizeCalculatorInput(
         const result = normalizeField(field, rawInput, unitSystem);
         if (result.error) {
             errors.push(result.error);
+        } else if (result.errors) {
+            errors.push(...result.errors);
         } else if (result.value !== undefined) {
             normalized[field.key] = result.value;
         }

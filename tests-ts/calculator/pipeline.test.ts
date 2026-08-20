@@ -12,16 +12,17 @@ describe('definition to renderer pipeline', () => {
     it.each(STAGE1_DUMMY_GOLDEN_FIXTURES)('passes golden fixture $id', (fixture) => {
         expect(globalThis.document).toBeUndefined();
         const execution = createCalculatorEngine().calculate(fixture.calculatorKey, fixture.input, fixture.unitSystem);
-        const metric = execution.result.metrics.find((candidate) => candidate.key === fixture.expected.metricKey);
+        const expected = fixture.expectedMetrics[0];
+        const metric = execution.result.metrics.find((candidate) => candidate.key === expected?.key);
         const rendered = execution.viewModel.sections
             .flatMap((section) => section.metrics)
-            .find((candidate) => candidate.key === fixture.expected.metricKey);
+            .find((candidate) => candidate.key === expected?.key);
 
         expect(execution.result.ok).toBe(true);
-        expect(metric?.value).toBeCloseTo(fixture.expected.siValue, 12);
+        expect(metric?.value).toBeCloseTo(expected?.siValue ?? Number.NaN, 12);
         expect(rendered).toMatchObject({
-            value: fixture.expected.displayValue,
-            unit: fixture.expected.displayUnit,
+            value: expected?.displayValue,
+            unit: expected?.displayUnit,
         });
         expect(execution.result.provenance.formula).toEqual(fixture.formula);
     });

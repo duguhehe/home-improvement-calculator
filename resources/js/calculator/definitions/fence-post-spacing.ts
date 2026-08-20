@@ -1,0 +1,88 @@
+import type { CalculatorDefinition } from '../definition.ts';
+import {
+    FENCE_POST_SPACING_DEFINITION_ID,
+    FENCE_POST_SPACING_METRICS,
+    FENCE_POST_SPACING_VISUALIZATION_ID,
+    LINEAR_EQUAL_SPACING_FORMULA_ID,
+} from '../fence-post-spacing-identifiers.ts';
+
+export const FENCE_POST_SPACING_DEFINITION: CalculatorDefinition = {
+    key: FENCE_POST_SPACING_DEFINITION_ID,
+    version: '1.0.0',
+    title: 'Fence Post Spacing Calculator',
+    description: 'Plan equal fence-post spacing across one or more connected or separate runs.',
+    route: '/fence/fence-post-spacing-calculator/',
+    visibility: 'public',
+    formula: { key: LINEAR_EQUAL_SPACING_FORMULA_ID, version: '1.0.0' },
+    unitSystems: ['imperial', 'metric'],
+    defaultUnitSystem: 'imperial',
+    fields: [
+        {
+            key: 'segments',
+            kind: 'segment_collection',
+            label: 'Fence runs',
+            description: 'Add each straight run, then mark shared corners and optional fixed or reserved positions.',
+            required: true,
+            minItems: 1,
+            maxItems: 20,
+            safeLengthRangeSi: { min: 0.01, max: 10_000 },
+            units: { imperial: ['ft'], metric: ['m'] },
+            defaultUnit: { imperial: 'ft', metric: 'm' },
+            imperialFormat: 'feet_inches',
+            maxReservedSpans: 10,
+            maxFixedPositions: 20,
+        },
+        {
+            key: 'maximum_spacing',
+            kind: 'measurement',
+            label: 'Maximum post spacing',
+            description: 'The result will equalize each free span without exceeding this value.',
+            required: true,
+            quantity: 'length',
+            safeRangeSi: { min: 0.1, max: 100 },
+            units: { imperial: ['ft'], metric: ['m'] },
+            defaultUnit: { imperial: 'ft', metric: 'm' },
+            imperialFormat: 'feet_inches',
+            precision: 'spacing_layout',
+            inputMode: 'text',
+        },
+        {
+            key: 'include_end_posts',
+            kind: 'boolean',
+            label: 'Include terminal end posts in the total',
+            description: 'Keep this selected unless terminal end posts already exist and should not be counted.',
+            required: true,
+            defaultValue: true,
+        },
+    ],
+    rules: [],
+    materials: [],
+    renderer: {
+        sections: [
+            {
+                key: 'post_summary',
+                title: 'Post summary',
+                metricKeys: [
+                    FENCE_POST_SPACING_METRICS.totalPosts,
+                    FENCE_POST_SPACING_METRICS.endPosts,
+                    FENCE_POST_SPACING_METRICS.cornerPosts,
+                    FENCE_POST_SPACING_METRICS.intermediatePosts,
+                ],
+            },
+            {
+                key: 'spacing_summary',
+                title: 'Spacing summary',
+                metricKeys: [FENCE_POST_SPACING_METRICS.intervals, FENCE_POST_SPACING_METRICS.largestSpacing],
+            },
+        ],
+        visualizationRendererKey: FENCE_POST_SPACING_VISUALIZATION_ID,
+    },
+    analyticsEvents: [
+        'calculator_view',
+        'calculation_started',
+        'calculation_succeeded',
+        'calculation_validation_failed',
+        'unit_system_changed',
+        'advanced_options_opened',
+    ],
+};

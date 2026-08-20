@@ -50,6 +50,16 @@ function renderField(field: FieldDefinition, unitSystem: UnitSystem): HTMLElemen
         input.id = inputId(field.key);
         input.name = field.key;
         input.type = 'checkbox';
+        input.checked = field.defaultValue;
+        input.setAttribute('aria-describedby', description.id);
+        wrapper.append(input);
+    } else if (field.kind === 'segment_collection') {
+        const input = createElement('textarea', 'calculator-control');
+        input.id = inputId(field.key);
+        input.name = field.key;
+        input.required = field.required;
+        input.rows = 5;
+        input.placeholder = 'Segment collections use a registered calculator-specific component.';
         input.setAttribute('aria-describedby', description.id);
         wrapper.append(input);
     } else {
@@ -106,6 +116,13 @@ function readForm(form: HTMLFormElement): Readonly<Record<string, unknown>> {
     for (const field of definition.fields) {
         if (field.kind === 'boolean') {
             raw[field.key] = formData.has(field.key);
+        } else if (field.kind === 'segment_collection') {
+            const value = formData.get(field.key);
+            try {
+                raw[field.key] = typeof value === 'string' ? JSON.parse(value) : [];
+            } catch {
+                raw[field.key] = value;
+            }
         } else {
             const value = formData.get(field.key);
             raw[field.key] = typeof value === 'string' ? value : '';

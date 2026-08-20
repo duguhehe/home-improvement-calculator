@@ -36,4 +36,5 @@ export const STAGE1_DUMMY_DEFINITION: CalculatorDefinition = {
     renderer: {
         sections: [{ key: 'primary', title: 'Normalized result', metricKeys: [STAGE1_DUMMY_METRIC_ID] }],
     },
+    analyticsEvents: [],
 };

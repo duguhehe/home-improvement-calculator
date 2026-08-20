@@ -1,6 +1,6 @@
 # Home-improvement calculator foundation
 
-This repository is the staged foundation for an English-language website that helps people plan materials, quantities, and costs for home-improvement projects. Stage 1 adds the reusable strict TypeScript Calculator Core: SI units, explicit feet/inches parsing, validation, geometry, named precision policies, versioned formula plugins, schema-driven definitions, result contracts, and catalog integrity validation. No production calculator has been implemented.
+This repository is the staged foundation for an English-language website that helps people plan materials, quantities, and costs for home-improvement projects. Stage 1 established the reusable strict TypeScript Calculator Core. Stage 2 adds the first production prototype only: Fence Post Spacing, backed by the versioned `linear_equal_spacing_v1` plugin, typed definition, golden fixtures, and a data-driven layout visualization.
 
 ## Required local software
 
@@ -43,6 +43,7 @@ npm run dev
 The authorized public routes remain:
 
 - `/` — server-rendered public shell
+- `/fence/fence-post-spacing-calculator/` — Fence Post Spacing production prototype
 - `/up` — framework liveness probe
 - `/health` — controlled database/cache readiness checks
 
@@ -75,3 +76,4 @@ CI runs the same installation, migration, formatting, linting, calculator-catalo
 - Do not commit `.env`, credentials, generated dependencies, local databases, logs, or production data.
 
 See [docs/CONVENTIONS.md](docs/CONVENTIONS.md) and [docs/adr](docs/adr) before extending the foundation.
+The Stage 2 formula contract, assumptions, precision, warnings, and fixtures are documented in [docs/calculators/fence-post-spacing.md](docs/calculators/fence-post-spacing.md).

@@ -18,16 +18,15 @@ class CalculatorCoreStageOneTest extends TestCase
             ->assertSee('Infrastructure preview only. It is not a home-improvement estimate.');
     }
 
-    public function test_stage_two_calculator_routes_remain_unavailable(): void
+    public function test_stage_three_calculator_route_remains_unavailable(): void
     {
-        $this->get('/fence/fence-post-spacing-calculator/')->assertNotFound();
         $this->get('/flooring/flooring-box-calculator/')->assertNotFound();
     }
 
     public function test_calculator_catalog_validation_command_passes(): void
     {
         $this->artisan('calculators:validate')
-            ->expectsOutput('Calculator catalog valid: 1 definition, 1 formula, 2 fixtures.')
+            ->expectsOutput('Calculator catalog valid: 2 definitions, 2 formulas, 4 fixtures.')
             ->assertSuccessful();
     }
 }

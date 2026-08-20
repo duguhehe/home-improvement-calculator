@@ -42,10 +42,28 @@ export type SelectFieldDefinition = BaseField &
 export type BooleanFieldDefinition = BaseField &
     Readonly<{
         kind: 'boolean';
+        defaultValue: boolean;
+    }>;
+
+export type SegmentCollectionFieldDefinition = BaseField &
+    Readonly<{
+        kind: 'segment_collection';
+        minItems: number;
+        maxItems: number;
+        safeLengthRangeSi: SafeRange;
+        units: Readonly<Record<UnitSystem, readonly UnitCode[]>>;
+        defaultUnit: Readonly<Record<UnitSystem, UnitCode>>;
+        imperialFormat?: 'decimal' | 'feet_inches';
+        maxReservedSpans: number;
+        maxFixedPositions: number;
     }>;
 
 export type FieldDefinition =
-    NumericFieldDefinition | MeasurementFieldDefinition | SelectFieldDefinition | BooleanFieldDefinition;
+    | NumericFieldDefinition
+    | MeasurementFieldDefinition
+    | SelectFieldDefinition
+    | BooleanFieldDefinition
+    | SegmentCollectionFieldDefinition;
 
 export type ResultSectionDefinition = Readonly<{
     key: string;
@@ -70,4 +88,5 @@ export type CalculatorDefinition = Readonly<{
         sections: readonly ResultSectionDefinition[];
         visualizationRendererKey?: string;
     }>;
+    analyticsEvents: readonly string[];
 }>;

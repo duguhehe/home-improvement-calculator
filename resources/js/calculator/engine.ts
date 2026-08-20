@@ -51,6 +51,9 @@ function assertFormulaResult(definition: CalculatorDefinition, plugin: FormulaPl
     if (result.metrics.some((metric) => !Number.isFinite(metric.value))) {
         throw new FormulaContractError('Formula result metrics must contain finite numeric values.');
     }
+    if (result.ok && definition.renderer.visualizationRendererKey !== result.visualization?.rendererKey) {
+        throw new FormulaContractError('Formula visualization output does not match the registered renderer.');
+    }
 
     for (const item of result.shoppingList) {
         if (

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FencePostSpacingController;
 use App\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -8,6 +9,9 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/health', HealthController::class)->name('health');
+
+Route::get('/fence/fence-post-spacing-calculator/', FencePostSpacingController::class)
+    ->name('calculators.fence-post-spacing');
 
 if (app()->environment(['local', 'testing'])) {
     Route::get('/__dev/calculator-preview', function () {

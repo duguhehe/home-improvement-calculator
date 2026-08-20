@@ -1,4 +1,11 @@
-import type { CalculationResult, CalculationWarning, FieldError, ShoppingListItem, UnitSystem } from './contracts.ts';
+import type {
+    CalculationResult,
+    CalculationWarning,
+    FieldError,
+    ShoppingListItem,
+    UnitSystem,
+    VisualizationObject,
+} from './contracts.ts';
 import type { CalculatorDefinition } from './definition.ts';
 import { formatWithPolicy } from './precision.ts';
 import { convertUnit, getUnitDefinition } from './units.ts';
@@ -26,6 +33,10 @@ export type CalculatorResultViewModel = Readonly<{
     warnings: readonly CalculationWarning[];
     errors: readonly FieldError[];
     provenanceLabel: string;
+    visualization?: Readonly<{
+        rendererKey: string;
+        data: VisualizationObject;
+    }>;
 }>;
 
 export function renderCalculationResult(
@@ -68,5 +79,6 @@ export function renderCalculationResult(
         warnings: result.warnings,
         errors: result.errors,
         provenanceLabel: `${result.formula.key} v${result.formula.version}`,
+        ...(result.visualization ? { visualization: result.visualization } : {}),
     };
 }

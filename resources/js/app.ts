@@ -17,3 +17,9 @@ if (document.querySelector('[data-calculator-preview]')) {
         mountGenericCalculatorPreview();
     });
 }
+
+if (document.querySelector('[data-fence-post-spacing-calculator]')) {
+    void import('./calculator/pages/fence-post-spacing.ts').then(({ mountFencePostSpacingCalculator }) => {
+        mountFencePostSpacingCalculator();
+    });
+}

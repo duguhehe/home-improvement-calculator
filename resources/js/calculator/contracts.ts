@@ -50,6 +50,7 @@ export type FieldError = Readonly<{
 
 export type CalculationWarning = Readonly<{
     code: string;
+    severity: 'info' | 'caution' | 'critical';
     message: string;
     field?: string;
 }>;
@@ -129,9 +130,17 @@ export type CalculationResult = Readonly<{
     provenance: ResultProvenance;
     visualization?: Readonly<{
         rendererKey: string;
-        data: Readonly<Record<string, number | string | boolean>>;
+        data: VisualizationObject;
     }>;
 }>;
 
-export type NormalizedValue = number | string | boolean;
+export type VisualizationValue = number | string | boolean | readonly VisualizationValue[] | VisualizationObject;
+export interface VisualizationObject {
+    readonly [key: string]: VisualizationValue;
+}
+
+export type NormalizedValue = number | string | boolean | readonly NormalizedValue[] | NormalizedObject;
+export interface NormalizedObject {
+    readonly [key: string]: NormalizedValue;
+}
 export type NormalizedInput = Readonly<Record<string, NormalizedValue>>;

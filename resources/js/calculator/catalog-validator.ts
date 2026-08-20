@@ -2,7 +2,7 @@ import { CALCULATOR_DEFINITIONS, FORMULA_PLUGINS } from './catalog.ts';
 import { createCalculatorEngine } from './create-engine.ts';
 import { formulaIdentity } from './plugin.ts';
 import { getUnitDefinition } from './units.ts';
-import { STAGE1_DUMMY_GOLDEN_FIXTURES } from '../../../tests-ts/fixtures/golden/stage1-dummy.ts';
+import { ALL_GOLDEN_FIXTURES } from '../../../tests-ts/fixtures/golden/index.ts';
 
 export type ValidationIssue = Readonly<{
     code: string;
@@ -155,11 +155,12 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                     ),
                 );
             }
-            if (field.kind === 'measurement') {
+            if (field.kind === 'measurement' || field.kind === 'segment_collection') {
+                const safeRange = field.kind === 'measurement' ? field.safeRangeSi : field.safeLengthRangeSi;
                 if (
-                    !Number.isFinite(field.safeRangeSi.min) ||
-                    !Number.isFinite(field.safeRangeSi.max) ||
-                    field.safeRangeSi.min > field.safeRangeSi.max
+                    !Number.isFinite(safeRange.min) ||
+                    !Number.isFinite(safeRange.max) ||
+                    safeRange.min > safeRange.max
                 ) {
                     issues.push(
                         issue(
@@ -180,7 +181,8 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                             ),
                         );
                     }
-                    if (units.some((unit) => getUnitDefinition(unit).category !== field.quantity)) {
+                    const expectedCategory = field.kind === 'measurement' ? field.quantity : 'length';
+                    if (units.some((unit) => getUnitDefinition(unit).category !== expectedCategory)) {
                         issues.push(
                             issue(
                                 'unit_category_mismatch',
@@ -189,6 +191,25 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                             ),
                         );
                     }
+                }
+                if (
+                    field.kind === 'segment_collection' &&
+                    (!Number.isSafeInteger(field.minItems) ||
+                        !Number.isSafeInteger(field.maxItems) ||
+                        field.minItems < 1 ||
+                        field.maxItems < field.minItems ||
+                        !Number.isSafeInteger(field.maxReservedSpans) ||
+                        field.maxReservedSpans < 0 ||
+                        !Number.isSafeInteger(field.maxFixedPositions) ||
+                        field.maxFixedPositions < 0)
+                ) {
+                    issues.push(
+                        issue(
+                            'invalid_segment_collection',
+                            `${location}.${field.key}`,
+                            'Segment collections require safe item and advanced-input limits.',
+                        ),
+                    );
                 }
             } else if (field.kind === 'select') {
                 const optionValues = field.options.map((option) => option.value);
@@ -205,7 +226,17 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                         ),
                     );
                 }
-            } else if (field.kind !== 'boolean') {
+            } else if (field.kind === 'boolean') {
+                if (typeof field.defaultValue !== 'boolean') {
+                    issues.push(
+                        issue(
+                            'invalid_boolean_default',
+                            `${location}.${field.key}`,
+                            'Boolean fields require an explicit default value.',
+                        ),
+                    );
+                }
+            } else {
                 if (
                     !Number.isFinite(field.safeRange.min) ||
                     !Number.isFinite(field.safeRange.max) ||
@@ -220,6 +251,19 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                     );
                 }
             }
+        }
+
+        if (
+            duplicateValues(definition.analyticsEvents).length > 0 ||
+            definition.analyticsEvents.some((event) => !STABLE_KEY.test(event))
+        ) {
+            issues.push(
+                issue(
+                    'invalid_analytics_allowlist',
+                    location,
+                    'Analytics event allowlists require unique stable event names.',
+                ),
+            );
         }
 
         const renderedMetricKeys = definition.renderer.sections.flatMap((section) => section.metricKeys);
@@ -271,12 +315,12 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
         }
     }
 
-    for (const duplicate of duplicateValues(STAGE1_DUMMY_GOLDEN_FIXTURES.map((fixture) => fixture.id))) {
+    for (const duplicate of duplicateValues(ALL_GOLDEN_FIXTURES.map((fixture) => fixture.id))) {
         issues.push(issue('duplicate_fixture', duplicate, `Golden fixture ${duplicate} is registered more than once.`));
     }
 
     const engine = createCalculatorEngine();
-    for (const fixture of STAGE1_DUMMY_GOLDEN_FIXTURES) {
+    for (const fixture of ALL_GOLDEN_FIXTURES) {
         const definition = CALCULATOR_DEFINITIONS.find((candidate) => candidate.key === fixture.calculatorKey);
         if (!definition) {
             issues.push(
@@ -292,17 +336,20 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
         }
 
         const execution = engine.calculate(fixture.calculatorKey, fixture.input, fixture.unitSystem);
-        const metric = execution.result.metrics.find((candidate) => candidate.key === fixture.expected.metricKey);
-        const viewMetric = execution.viewModel.sections
-            .flatMap((section) => section.metrics)
-            .find((candidate) => candidate.key === fixture.expected.metricKey);
-        if (
-            !execution.result.ok ||
-            !metric ||
-            Math.abs(metric.value - fixture.expected.siValue) > 1e-12 ||
-            viewMetric?.value !== fixture.expected.displayValue ||
-            viewMetric.unit !== fixture.expected.displayUnit
-        ) {
+        const metricMismatch = fixture.expectedMetrics.some((expected) => {
+            const metric = execution.result.metrics.find((candidate) => candidate.key === expected.key);
+            const viewMetric = execution.viewModel.sections
+                .flatMap((section) => section.metrics)
+                .find((candidate) => candidate.key === expected.key);
+            const tolerance = expected.tolerance ?? 1e-12;
+            return (
+                !metric ||
+                Math.abs(metric.value - expected.siValue) > tolerance ||
+                (expected.displayValue !== undefined && viewMetric?.value !== expected.displayValue) ||
+                (expected.displayUnit !== undefined && viewMetric?.unit !== expected.displayUnit)
+            );
+        });
+        if (!execution.result.ok || metricMismatch) {
             issues.push(
                 issue(
                     'golden_fixture_mismatch',
@@ -314,7 +361,7 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
     }
 
     for (const definition of CALCULATOR_DEFINITIONS) {
-        if (!STAGE1_DUMMY_GOLDEN_FIXTURES.some((fixture) => fixture.calculatorKey === definition.key)) {
+        if (!ALL_GOLDEN_FIXTURES.some((fixture) => fixture.calculatorKey === definition.key)) {
             issues.push(
                 issue('fixture_missing', definition.key, 'Every calculator definition requires a golden fixture.'),
             );
@@ -325,7 +372,7 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
         valid: issues.length === 0,
         definitions: CALCULATOR_DEFINITIONS.length,
         formulas: FORMULA_PLUGINS.length,
-        fixtures: STAGE1_DUMMY_GOLDEN_FIXTURES.length,
+        fixtures: ALL_GOLDEN_FIXTURES.length,
         issues,
     };
 }
