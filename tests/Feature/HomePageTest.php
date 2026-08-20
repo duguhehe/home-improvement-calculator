@@ -24,4 +24,12 @@ class HomePageTest extends TestCase
     {
         $this->get('/fence/fence-post-spacing-calculator/')->assertNotFound();
     }
+
+    public function test_private_storage_routes_are_not_exposed_in_stage_zero(): void
+    {
+        $routes = app('router')->getRoutes();
+
+        $this->assertNull($routes->getByName('storage.local'));
+        $this->assertNull($routes->getByName('storage.local.upload'));
+    }
 }
