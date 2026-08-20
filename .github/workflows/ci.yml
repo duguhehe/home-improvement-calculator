@@ -83,6 +83,7 @@ jobs:
             - run: npm run format:check
             - run: npm run lint
             - run: npm run typecheck
+            - run: php artisan calculators:validate
             - run: npm run test
             - run: npm run build
             - run: composer audit --no-interaction

@@ -1,6 +1,6 @@
 # Home-improvement calculator foundation
 
-This repository is the staged foundation for an English-language website that helps people plan materials, quantities, and costs for home-improvement projects. Stage 0 provides the executable Laravel/TypeScript shell only. Calculator formulas and calculator pages are intentionally not present.
+This repository is the staged foundation for an English-language website that helps people plan materials, quantities, and costs for home-improvement projects. Stage 1 adds the reusable strict TypeScript Calculator Core: SI units, explicit feet/inches parsing, validation, geometry, named precision policies, versioned formula plugins, schema-driven definitions, result contracts, and catalog integrity validation. No production calculator has been implemented.
 
 ## Required local software
 
@@ -40,11 +40,13 @@ php artisan serve
 npm run dev
 ```
 
-The authorized public routes in Stage 0 are:
+The authorized public routes remain:
 
 - `/` — server-rendered public shell
 - `/up` — framework liveness probe
 - `/health` — controlled database/cache readiness checks
+
+In `local` and `testing` environments only, `/__dev/calculator-preview` exposes a `noindex` generic shell backed by the Stage 1 dummy golden fixture. It is infrastructure evidence, not a production calculator, and is not registered in production.
 
 ## Quality checks
 
@@ -55,18 +57,19 @@ php artisan test
 npm run format:check
 npm run lint
 npm run typecheck
+php artisan calculators:validate
 npm run test
 npm run build
 composer audit
 npm audit --audit-level=high
 ```
 
-CI runs the same installation, migration, formatting, linting, testing, type-checking, build, and dependency-audit gates on Ubuntu with MySQL 8.4 and Redis.
+CI runs the same installation, migration, formatting, linting, calculator-catalog validation, testing, type-checking, build, and dependency-audit gates on Ubuntu with MySQL 8.4 and Redis.
 
 ## Repository boundaries
 
 - Laravel owns HTTP routing, Blade SSR, persistence, SEO, editorial systems, authorization, queues, and operations.
-- The future TypeScript Calculator Core is the only calculation source of truth.
+- The TypeScript Calculator Core is the only calculation source of truth.
 - Do not put formulas in PHP, Blade, Alpine expressions, database expressions, or editorial content.
 - Product UI, public content, code, tests, and documentation are written in English.
 - Do not commit `.env`, credentials, generated dependencies, local databases, logs, or production data.

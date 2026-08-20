@@ -11,3 +11,9 @@ declare global {
 window.Alpine = Alpine;
 
 startAlpine(Alpine);
+
+if (document.querySelector('[data-calculator-preview]')) {
+    void import('./calculator/preview/generic-shell.ts').then(({ mountGenericCalculatorPreview }) => {
+        mountGenericCalculatorPreview();
+    });
+}
