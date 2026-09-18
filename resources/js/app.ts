@@ -29,3 +29,9 @@ if (document.querySelector('[data-flooring-box-calculator]')) {
         mountFlooringBoxCalculator();
     });
 }
+
+if (document.querySelector('[data-drywall-screw-calculator]')) {
+    void import('./calculator/pages/drywall-screw.ts').then(({ mountDrywallScrewCalculator }) => {
+        mountDrywallScrewCalculator();
+    });
+}

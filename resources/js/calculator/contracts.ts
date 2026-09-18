@@ -3,6 +3,7 @@ export type UnitSystem = 'imperial' | 'metric';
 export type VersionRef = Readonly<{
     key: string;
     version: string;
+    sourceId?: string;
 }>;
 
 export type FormulaRef = VersionRef;
@@ -113,9 +114,21 @@ export type ShoppingListItem = Readonly<{
 
 export type ResultProvenance = Readonly<{
     formula: FormulaRef;
-    rules: readonly VersionRef[];
+    rules: readonly RuleProvenance[];
     materials: readonly VersionRef[];
 }>;
+
+export type RuleProvenance = VersionRef &
+    Readonly<{
+        publisher: string;
+        sourceType: string;
+        jurisdiction: string;
+        citation: string;
+        sourceUrl?: string;
+        retrievedDate?: string;
+        effectiveDate?: string;
+        limitations: readonly string[];
+    }>;
 
 export type CalculationResult = Readonly<{
     ok: boolean;

@@ -19,6 +19,15 @@ function refsMatch(actual: readonly VersionRef[], expected: readonly VersionRef[
     return identities(actual).join('|') === identities(expected).join('|');
 }
 
+function refsAreDeclared(actual: readonly VersionRef[], declared: readonly VersionRef[]): boolean {
+    const declaredIdentities = new Set(declared.map((ref) => `${ref.key}@${ref.version}`));
+    const actualIdentities = actual.map((ref) => `${ref.key}@${ref.version}`);
+    return (
+        new Set(actualIdentities).size === actualIdentities.length &&
+        actualIdentities.every((ref) => declaredIdentities.has(ref))
+    );
+}
+
 function assertFormulaResult(definition: CalculatorDefinition, plugin: FormulaPlugin, result: CalculationResult): void {
     if (
         result.calculatorKey !== definition.key ||
@@ -32,10 +41,12 @@ function assertFormulaResult(definition: CalculatorDefinition, plugin: FormulaPl
         );
     }
     if (
-        !refsMatch(result.provenance.rules, definition.rules) ||
+        !refsAreDeclared(result.provenance.rules, definition.rules) ||
         !refsMatch(result.provenance.materials, definition.materials)
     ) {
-        throw new FormulaContractError('Formula result rule or material provenance does not match the definition.');
+        throw new FormulaContractError(
+            'Formula result rule provenance is undeclared or material provenance does not match the definition.',
+        );
     }
     if (result.ok && result.errors.length > 0) {
         throw new FormulaContractError('A successful formula result cannot contain field errors.');
@@ -121,7 +132,7 @@ export class CalculatorEngine {
                 errors: normalized.errors,
                 provenance: {
                     formula: definition.formula,
-                    rules: definition.rules,
+                    rules: [],
                     materials: definition.materials,
                 },
             };

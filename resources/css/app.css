@@ -548,6 +548,7 @@ h3 {
 
 .calculator-field {
     display: grid;
+    min-width: 0;
     gap: 0.45rem;
 }
 
@@ -575,6 +576,8 @@ h3 {
 
 .calculator-control,
 .calculator-unit-control {
+    width: 100%;
+    min-width: 0;
     min-height: 3rem;
     border: 1px solid #9e9a90;
     border-radius: 0.25rem;
@@ -720,6 +723,138 @@ h3 {
     display: grid;
     gap: 1.5rem;
     align-items: start;
+}
+
+.drywall-calculator-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.drywall-calculator-grid > *,
+.drywall-calculator-result,
+.drywall-calculator-result .calculator-result-section {
+    min-width: 0;
+}
+
+.drywall-estimate-notice {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 1.5rem;
+    border-left: 0.3rem solid var(--color-copper);
+    background: var(--color-paper);
+    padding: 1rem;
+    color: var(--color-muted);
+    line-height: 1.55;
+}
+
+.drywall-estimate-notice strong {
+    color: var(--color-ink);
+}
+
+.drywall-setup-grid,
+.drywall-rule-grid,
+.drywall-common-grid,
+.drywall-total-area-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.drywall-setup-grid {
+    margin-top: 1.5rem;
+}
+
+.drywall-surface-section {
+    margin-top: 2rem;
+    border-top: 1px solid var(--color-line);
+    padding-top: 1.5rem;
+}
+
+.drywall-section-heading h2 {
+    margin: 0;
+}
+
+.drywall-section-heading .eyebrow {
+    margin-bottom: 0.45rem;
+}
+
+.drywall-rule-grid,
+.drywall-common-grid,
+.drywall-total-area-grid {
+    margin-top: 1.25rem;
+}
+
+.drywall-source-note {
+    margin: 1rem 0 0;
+    border-left: 0.2rem solid var(--color-forest);
+    padding-left: 0.8rem;
+    color: var(--color-muted);
+    font-size: 0.86rem;
+    line-height: 1.55;
+}
+
+.drywall-calculator-result {
+    margin-top: 0;
+}
+
+.drywall-result-heading,
+.drywall-shopping-line {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.drywall-result-heading h2 {
+    margin: 0;
+}
+
+.drywall-estimate-badge {
+    border-radius: 999px;
+    background: var(--color-moss);
+    padding: 0.4rem 0.75rem;
+    color: var(--color-forest-dark);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.drywall-shopping-line,
+.calculator-rule-source {
+    border: 1px solid var(--color-line);
+    border-radius: 0.45rem;
+    background: var(--color-canvas);
+    padding: 1rem;
+}
+
+.drywall-shopping-line p,
+.calculator-rule-source p {
+    margin: 0.4rem 0 0;
+}
+
+.calculator-rule-source-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.calculator-rule-source h4 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.calculator-rule-source a {
+    overflow-wrap: anywhere;
+}
+
+.calculator-rule-source ul {
+    display: grid;
+    gap: 0.4rem;
+    margin-bottom: 0;
+    padding-left: 1.25rem;
+    color: var(--color-muted);
+    line-height: 1.5;
 }
 
 .calculator-collection {
@@ -1058,6 +1193,29 @@ h3 {
     outline-offset: 3px;
 }
 
+@media (max-width: 47.99rem) {
+    .header-inner {
+        flex-wrap: wrap;
+        padding-block: 0.65rem;
+    }
+
+    .header-inner nav {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .nav-link {
+        justify-content: center;
+    }
+
+    .calculator-result-metric,
+    .drywall-result-heading,
+    .drywall-shopping-line {
+        flex-wrap: wrap;
+    }
+}
+
 @media (min-width: 48rem) {
     .header-inner,
     .header-inner nav {
@@ -1109,8 +1267,20 @@ h3 {
         gap: 2rem;
     }
 
+    .drywall-calculator-grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(22rem, 0.95fr);
+        gap: 2rem;
+    }
+
     .calculator-dimension-grid,
     .flooring-options-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .drywall-setup-grid,
+    .drywall-rule-grid,
+    .drywall-total-area-grid,
+    .drywall-common-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 

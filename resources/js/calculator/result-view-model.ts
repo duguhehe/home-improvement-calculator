@@ -2,6 +2,7 @@ import type {
     CalculationResult,
     CalculationWarning,
     FieldError,
+    RuleProvenance,
     ShoppingListItem,
     UnitSystem,
     VisualizationObject,
@@ -34,6 +35,7 @@ export type CalculatorResultViewModel = Readonly<{
     warnings: readonly CalculationWarning[];
     errors: readonly FieldError[];
     provenanceLabel: string;
+    ruleProvenance: readonly RuleProvenance[];
     visualization?: Readonly<{
         rendererKey: string;
         data: VisualizationObject;
@@ -93,6 +95,7 @@ export function renderCalculationResult(
         warnings: result.warnings,
         errors: result.errors,
         provenanceLabel: `${result.formula.key} v${result.formula.version}`,
+        ruleProvenance: result.provenance.rules,
         ...(result.visualization ? { visualization: result.visualization } : {}),
     };
 }

@@ -46,9 +46,10 @@ class ValidateCalculators extends Command
         }
 
         $this->info(sprintf(
-            'Calculator catalog valid: %d definitions, %d formulas, %d fixtures.',
+            'Calculator catalog valid: %d definitions, %d formulas, %d rules, %d fixtures.',
             $report['definitions'] ?? 0,
             $report['formulas'] ?? 0,
+            $report['rules'] ?? 0,
             $report['fixtures'] ?? 0,
         ));
 

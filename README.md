@@ -1,6 +1,6 @@
 # Home-improvement calculator foundation
 
-This repository is the staged foundation for an English-language website that helps people plan materials, quantities, and costs for home-improvement projects. Stage 1 established the reusable strict TypeScript Calculator Core. Stage 2 added Fence Post Spacing, and Stage 3 adds Flooring Box as the second production prototype. The calculators use versioned `linear_equal_spacing_v1` and `coverage_package_v1` plugins, typed definitions, golden fixtures, and shared renderer boundaries.
+This repository is the staged foundation for an English-language website that helps people plan materials, quantities, and costs for home-improvement projects. Stage 1 established the reusable strict TypeScript Calculator Core. Stages 2–4 add Fence Post Spacing, Flooring Box, and Drywall Screw as the first three production prototypes. The calculators use versioned `linear_equal_spacing_v1`, `coverage_package_v1`, and `fastener_grid_v1` plugins, typed definitions, validated rule data, golden fixtures, and shared renderer boundaries.
 
 ## Required local software
 
@@ -45,6 +45,7 @@ The authorized public routes remain:
 - `/` — server-rendered public shell
 - `/fence/fence-post-spacing-calculator/` — Fence Post Spacing production prototype
 - `/flooring/flooring-box-calculator/` — Flooring Box production prototype
+- `/drywall/drywall-screw-calculator/` — Drywall Screw production prototype with sourced/custom fastening rules
 - `/up` — framework liveness probe
 - `/health` — controlled database/cache readiness checks
 
@@ -77,4 +78,4 @@ CI runs the same installation, migration, formatting, linting, calculator-catalo
 - Do not commit `.env`, credentials, generated dependencies, local databases, logs, or production data.
 
 See [docs/CONVENTIONS.md](docs/CONVENTIONS.md) and [docs/adr](docs/adr) before extending the foundation.
-Calculator formula contracts, assumptions, precision, warnings, and fixtures are documented in [docs/calculators/fence-post-spacing.md](docs/calculators/fence-post-spacing.md) and [docs/calculators/flooring-box.md](docs/calculators/flooring-box.md).
+Calculator formula contracts, assumptions, precision, warnings, sources, and fixtures are documented in [docs/calculators/fence-post-spacing.md](docs/calculators/fence-post-spacing.md), [docs/calculators/flooring-box.md](docs/calculators/flooring-box.md), and [docs/calculators/drywall-screw.md](docs/calculators/drywall-screw.md).

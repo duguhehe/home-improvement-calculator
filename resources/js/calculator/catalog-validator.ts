@@ -2,6 +2,11 @@ import { CALCULATOR_DEFINITIONS, FORMULA_PLUGINS } from './catalog.ts';
 import { createCalculatorEngine } from './create-engine.ts';
 import { formulaIdentity } from './plugin.ts';
 import { getUnitDefinition } from './units.ts';
+import {
+    DRYWALL_FASTENING_RULE_SEEDS,
+    DRYWALL_RULE_REFERENCES,
+    validateDrywallFasteningRule,
+} from './rules/drywall-fastening.ts';
 import { ALL_GOLDEN_FIXTURES } from '../../../tests-ts/fixtures/golden/index.ts';
 
 export type ValidationIssue = Readonly<{
@@ -14,6 +19,7 @@ export type CatalogValidationReport = Readonly<{
     valid: boolean;
     definitions: number;
     formulas: number;
+    rules: number;
     fixtures: number;
     issues: readonly ValidationIssue[];
 }>;
@@ -40,6 +46,33 @@ function issue(code: string, location: string, message: string): ValidationIssue
 export function validateCalculatorCatalog(): CatalogValidationReport {
     const issues: ValidationIssue[] = [];
     const formulaIdentities = FORMULA_PLUGINS.map(formulaIdentity);
+    const ruleIdentities = DRYWALL_RULE_REFERENCES.map((ref) => `${ref.key}@${ref.version}`);
+
+    for (const duplicate of duplicateValues(ruleIdentities)) {
+        issues.push(issue('duplicate_rule', duplicate, `Rule ${duplicate} is registered more than once.`));
+    }
+    for (const ref of DRYWALL_RULE_REFERENCES) {
+        if (!STABLE_KEY.test(ref.key) || !SEMVER.test(ref.version) || !ref.sourceId) {
+            issues.push(
+                issue(
+                    'invalid_rule_ref',
+                    `${ref.key}@${ref.version}`,
+                    'Rule references require key, version, and source identifier.',
+                ),
+            );
+        }
+    }
+    for (const seed of DRYWALL_FASTENING_RULE_SEEDS) {
+        const validated = validateDrywallFasteningRule(seed);
+        if (!validated.ok) {
+            issues.push(issue('invalid_rule_schema', 'drywall_fastening', validated.errors.join(' ')));
+            continue;
+        }
+        const identity = `${validated.value.key}@${validated.value.version}`;
+        if (!ruleIdentities.includes(identity)) {
+            issues.push(issue('unregistered_rule_seed', identity, 'Validated rule seed has no registered reference.'));
+        }
+    }
 
     for (const duplicate of duplicateValues(formulaIdentities)) {
         issues.push(issue('duplicate_formula', duplicate, `Formula ${duplicate} is registered more than once.`));
@@ -122,6 +155,11 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                     'Rule and material references require unique stable keys and semantic versions.',
                 ),
             );
+        }
+        for (const ref of definition.rules) {
+            if (!ruleIdentities.includes(`${ref.key}@${ref.version}`)) {
+                issues.push(issue('missing_rule', location, `Rule ${ref.key}@${ref.version} is not registered.`));
+            }
         }
 
         const plugin = FORMULA_PLUGINS.find(
@@ -408,6 +446,7 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
         valid: issues.length === 0,
         definitions: CALCULATOR_DEFINITIONS.length,
         formulas: FORMULA_PLUGINS.length,
+        rules: DRYWALL_RULE_REFERENCES.length,
         fixtures: ALL_GOLDEN_FIXTURES.length,
         issues,
     };

@@ -36,7 +36,7 @@ if (asJson) {
 } else if (finalReport.valid) {
     const plural = (count: number, singular: string): string => `${count} ${singular}${count === 1 ? '' : 's'}`;
     process.stdout.write(
-        `Calculator catalog valid: ${plural(finalReport.definitions, 'definition')}, ${plural(finalReport.formulas, 'formula')}, ${plural(finalReport.fixtures, 'fixture')}.\n`,
+        `Calculator catalog valid: ${plural(finalReport.definitions, 'definition')}, ${plural(finalReport.formulas, 'formula')}, ${plural(finalReport.rules, 'rule')}, ${plural(finalReport.fixtures, 'fixture')}.\n`,
     );
 } else {
     for (const validationIssue of finalReport.issues) {

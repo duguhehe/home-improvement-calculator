@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DrywallScrewController;
 use App\Http\Controllers\FencePostSpacingController;
 use App\Http\Controllers\FlooringBoxController;
 use App\Http\Controllers\HealthController;
@@ -16,6 +17,9 @@ Route::get('/fence/fence-post-spacing-calculator/', FencePostSpacingController::
 
 Route::get('/flooring/flooring-box-calculator/', FlooringBoxController::class)
     ->name('calculators.flooring-box');
+
+Route::get('/drywall/drywall-screw-calculator/', DrywallScrewController::class)
+    ->name('calculators.drywall-screw');
 
 if (app()->environment(['local', 'testing'])) {
     Route::get('/__dev/calculator-preview', function () {

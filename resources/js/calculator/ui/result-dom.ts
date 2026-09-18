@@ -51,6 +51,49 @@ export function appendResultDetails(container: HTMLElement, viewModel: Calculato
     });
     notes.append(notesTitle, steps, assumptions);
     container.append(notes);
+    if (viewModel.ruleProvenance.length > 0) {
+        const sources = element('section', 'calculator-result-section calculator-rule-sources');
+        const title = element('h3');
+        title.textContent = 'Rule sources and applicability';
+        const list = element('div', 'calculator-rule-source-list');
+        viewModel.ruleProvenance.forEach((rule) => {
+            const item = element('article', 'calculator-rule-source');
+            const heading = element('h4');
+            heading.textContent = `${rule.key} v${rule.version}`;
+            const publisher = element('p');
+            publisher.textContent = `${rule.publisher} · ${rule.sourceType} · ${rule.jurisdiction}`;
+            const citation = element('p');
+            citation.textContent = rule.citation;
+            item.append(heading, publisher, citation);
+            if (rule.sourceUrl) {
+                const sourceLink = element('a');
+                sourceLink.href = rule.sourceUrl;
+                sourceLink.target = '_blank';
+                sourceLink.rel = 'noopener noreferrer';
+                sourceLink.textContent = 'Open source document';
+                item.append(sourceLink);
+            }
+            const dates = [
+                rule.retrievedDate ? `Retrieved ${rule.retrievedDate}` : '',
+                rule.effectiveDate ? `Effective ${rule.effectiveDate}` : '',
+            ].filter(Boolean);
+            if (dates.length > 0) {
+                const date = element('p', 'calculator-help');
+                date.textContent = dates.join(' · ');
+                item.append(date);
+            }
+            const limitations = element('ul');
+            rule.limitations.forEach((limitation) => {
+                const limitationItem = element('li');
+                limitationItem.textContent = limitation;
+                limitations.append(limitationItem);
+            });
+            item.append(limitations);
+            list.append(item);
+        });
+        sources.append(title, list);
+        container.append(sources);
+    }
     const provenance = element('p', 'calculator-provenance');
     provenance.textContent = `Formula provenance: ${viewModel.provenanceLabel}`;
     container.append(provenance);

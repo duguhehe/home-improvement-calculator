@@ -18,15 +18,15 @@ class CalculatorCoreStageOneTest extends TestCase
             ->assertSee('Infrastructure preview only. It is not a home-improvement estimate.');
     }
 
-    public function test_stage_four_calculator_route_remains_unavailable(): void
+    public function test_stage_five_calculator_route_remains_unavailable(): void
     {
-        $this->get('/drywall/drywall-screw-calculator/')->assertNotFound();
+        $this->get('/pavers/paver-base-calculator/')->assertNotFound();
     }
 
     public function test_calculator_catalog_validation_command_passes(): void
     {
         $this->artisan('calculators:validate')
-            ->expectsOutput('Calculator catalog valid: 3 definitions, 3 formulas, 10 fixtures.')
+            ->expectsOutput('Calculator catalog valid: 4 definitions, 4 formulas, 4 rules, 20 fixtures.')
             ->assertSuccessful();
     }
 }

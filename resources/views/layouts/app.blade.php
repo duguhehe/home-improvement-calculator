@@ -32,6 +32,7 @@
                         <a class="nav-link" href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Home</a>
                         <a class="nav-link" href="{{ route('calculators.fence-post-spacing').'/' }}" @if (request()->routeIs('calculators.fence-post-spacing')) aria-current="page" @endif>Fence spacing</a>
                         <a class="nav-link" href="{{ route('calculators.flooring-box').'/' }}" @if (request()->routeIs('calculators.flooring-box')) aria-current="page" @endif>Flooring boxes</a>
+                        <a class="nav-link" href="{{ route('calculators.drywall-screw').'/' }}" @if (request()->routeIs('calculators.drywall-screw')) aria-current="page" @endif>Drywall screws</a>
                     </nav>
                 </div>
             </header>
