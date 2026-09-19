@@ -14,6 +14,7 @@ export const PRECISION_POLICIES: Readonly<Record<PrecisionPolicyKey, PrecisionPo
     volume_practical: { mode: 'nearest', increment: 0.001, maximumFractionDigits: 3 },
     currency_minor_unit: { mode: 'nearest', increment: 1, maximumFractionDigits: 0 },
     spacing_layout: { mode: 'nearest', increment: 0.001, maximumFractionDigits: 3 },
+    ratio_practical: { mode: 'nearest', increment: 0.001, maximumFractionDigits: 3 },
     percent_practical: { mode: 'nearest', increment: 0.1, maximumFractionDigits: 1 },
 };
 

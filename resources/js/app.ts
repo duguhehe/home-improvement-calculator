@@ -35,3 +35,9 @@ if (document.querySelector('[data-drywall-screw-calculator]')) {
         mountDrywallScrewCalculator();
     });
 }
+
+if (document.querySelector('[data-paver-base-calculator]')) {
+    void import('./calculator/pages/paver-base.ts').then(({ mountPaverBaseCalculator }) => {
+        mountPaverBaseCalculator();
+    });
+}

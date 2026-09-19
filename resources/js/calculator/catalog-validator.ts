@@ -7,6 +7,7 @@ import {
     DRYWALL_RULE_REFERENCES,
     validateDrywallFasteningRule,
 } from './rules/drywall-fastening.ts';
+import { PAVER_LAYER_RULE_REFERENCES, PAVER_LAYER_RULE_SEEDS, validatePaverLayerRule } from './rules/paver-layers.ts';
 import { ALL_GOLDEN_FIXTURES } from '../../../tests-ts/fixtures/golden/index.ts';
 
 export type ValidationIssue = Readonly<{
@@ -46,12 +47,13 @@ function issue(code: string, location: string, message: string): ValidationIssue
 export function validateCalculatorCatalog(): CatalogValidationReport {
     const issues: ValidationIssue[] = [];
     const formulaIdentities = FORMULA_PLUGINS.map(formulaIdentity);
-    const ruleIdentities = DRYWALL_RULE_REFERENCES.map((ref) => `${ref.key}@${ref.version}`);
+    const ruleReferences = [...DRYWALL_RULE_REFERENCES, ...PAVER_LAYER_RULE_REFERENCES];
+    const ruleIdentities = ruleReferences.map((ref) => `${ref.key}@${ref.version}`);
 
     for (const duplicate of duplicateValues(ruleIdentities)) {
         issues.push(issue('duplicate_rule', duplicate, `Rule ${duplicate} is registered more than once.`));
     }
-    for (const ref of DRYWALL_RULE_REFERENCES) {
+    for (const ref of ruleReferences) {
         if (!STABLE_KEY.test(ref.key) || !SEMVER.test(ref.version) || !ref.sourceId) {
             issues.push(
                 issue(
@@ -66,6 +68,17 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
         const validated = validateDrywallFasteningRule(seed);
         if (!validated.ok) {
             issues.push(issue('invalid_rule_schema', 'drywall_fastening', validated.errors.join(' ')));
+            continue;
+        }
+        const identity = `${validated.value.key}@${validated.value.version}`;
+        if (!ruleIdentities.includes(identity)) {
+            issues.push(issue('unregistered_rule_seed', identity, 'Validated rule seed has no registered reference.'));
+        }
+    }
+    for (const seed of PAVER_LAYER_RULE_SEEDS) {
+        const validated = validatePaverLayerRule(seed);
+        if (!validated.ok) {
+            issues.push(issue('invalid_rule_schema', 'paver_layer', validated.errors.join(' ')));
             continue;
         }
         const identity = `${validated.value.key}@${validated.value.version}`;
@@ -269,6 +282,69 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                         ),
                     );
                 }
+            } else if (field.kind === 'material_layer_collection') {
+                if (
+                    !Number.isSafeInteger(field.minItems) ||
+                    !Number.isSafeInteger(field.maxItems) ||
+                    field.minItems < 1 ||
+                    field.maxItems < field.minItems ||
+                    field.layerKeys.length !== field.maxItems ||
+                    duplicateValues(field.layerKeys).length > 0 ||
+                    field.layerKeys.some((key) => !STABLE_KEY.test(key))
+                ) {
+                    issues.push(
+                        issue(
+                            'invalid_layer_collection',
+                            `${location}.${field.key}`,
+                            'Layer collections require unique stable keys and safe item limits.',
+                        ),
+                    );
+                }
+                const ranges = [
+                    field.safeDepthRangeSi,
+                    field.safeMultiplierRange,
+                    field.safeWasteRange,
+                    field.safeDensityRangeSi,
+                    field.safePackageVolumeRangeSi,
+                    field.safePackageMassRangeSi,
+                ];
+                if (
+                    ranges.some(
+                        (range) => !Number.isFinite(range.min) || !Number.isFinite(range.max) || range.min > range.max,
+                    )
+                ) {
+                    issues.push(
+                        issue(
+                            'invalid_safe_range',
+                            `${location}.${field.key}`,
+                            'Layer safe ranges must be finite and ordered.',
+                        ),
+                    );
+                }
+                const unitGroups = [
+                    [field.depthUnits, field.defaultDepthUnit, 'length'],
+                    [field.densityUnits, field.defaultDensityUnit, 'density'],
+                    [field.volumeUnits, field.defaultVolumeUnit, 'volume'],
+                    [field.massUnits, field.defaultMassUnit, 'mass'],
+                ] as const;
+                for (const [unitsBySystem, defaults, category] of unitGroups) {
+                    for (const system of definition.unitSystems) {
+                        const units = unitsBySystem[system];
+                        if (
+                            units.length === 0 ||
+                            !units.includes(defaults[system]) ||
+                            units.some((unit) => getUnitDefinition(unit).category !== category)
+                        ) {
+                            issues.push(
+                                issue(
+                                    'invalid_layer_units',
+                                    `${location}.${field.key}`,
+                                    'Each layer unit group requires a valid default and physical category.',
+                                ),
+                            );
+                        }
+                    }
+                }
             } else if (field.kind === 'select') {
                 const optionValues = field.options.map((option) => option.value);
                 if (
@@ -446,7 +522,7 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
         valid: issues.length === 0,
         definitions: CALCULATOR_DEFINITIONS.length,
         formulas: FORMULA_PLUGINS.length,
-        rules: DRYWALL_RULE_REFERENCES.length,
+        rules: ruleReferences.length,
         fixtures: ALL_GOLDEN_FIXTURES.length,
         issues,
     };

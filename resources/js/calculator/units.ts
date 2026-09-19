@@ -28,6 +28,14 @@ export const UNIT_DEFINITIONS: Readonly<Record<UnitCode, UnitDefinition>> = {
     kg: { code: 'kg', category: 'mass', symbol: 'kg', siFactor: 1 },
     lb: { code: 'lb', category: 'mass', symbol: 'lb', siFactor: 0.45359237 },
     us_ton: { code: 'us_ton', category: 'mass', symbol: 'US ton', siFactor: 907.18474 },
+    kg_m3: { code: 'kg_m3', category: 'density', symbol: 'kg/m³', siFactor: 1 },
+    lb_ft3: {
+        code: 'lb_ft3',
+        category: 'density',
+        symbol: 'lb/ft³',
+        siFactor: 0.45359237 / 0.028316846592,
+    },
+    ratio: { code: 'ratio', category: 'ratio', symbol: '×', siFactor: 1 },
     each: { code: 'each', category: 'count', symbol: 'each', siFactor: 1 },
     package: { code: 'package', category: 'package', symbol: 'package', siFactor: 1 },
     currency_minor: {

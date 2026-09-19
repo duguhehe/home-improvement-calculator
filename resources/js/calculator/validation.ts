@@ -3,6 +3,7 @@ import type {
     AreaCollectionFieldDefinition,
     CalculatorDefinition,
     FieldDefinition,
+    MaterialLayerCollectionFieldDefinition,
     SafeRange,
     SegmentCollectionFieldDefinition,
 } from './definition.ts';
@@ -147,6 +148,246 @@ function normalizeAreaCollection(
     });
 
     return errors.length > 0 ? { errors } : { value: areas, errors: [] };
+}
+
+const PURCHASE_METHODS = ['none', 'bulk_volume', 'bulk_mass', 'volume_package', 'mass_package'] as const;
+const DENSITY_BASES = ['purchase_loose_bulk'] as const;
+const PRICE_UNITS = ['package', 'l', 'm3', 'ft3', 'yd3', 'kg', 'lb', 'us_ton'] as const;
+
+function optionalString(candidate: Readonly<Record<string, unknown>>, key: string): string | undefined {
+    const raw = candidate[key];
+    return typeof raw === 'string' && raw.trim() !== '' ? raw.trim() : undefined;
+}
+
+function normalizeNestedMeasurement(
+    candidate: Readonly<Record<string, unknown>>,
+    valueKey: string,
+    unitKey: string,
+    units: readonly string[],
+    defaultUnit: string,
+    expectedCategory: 'length' | 'volume' | 'mass' | 'density',
+    range: SafeRange,
+): number | null | undefined {
+    const raw = candidate[valueKey];
+    if (raw === undefined || raw === null || (typeof raw === 'string' && raw.trim() === '')) return undefined;
+    const numeric = parseFiniteDecimal(raw);
+    const unit = candidate[unitKey] ?? defaultUnit;
+    if (
+        numeric === null ||
+        typeof unit !== 'string' ||
+        !units.includes(unit) ||
+        getUnitDefinition(unit as never).category !== expectedCategory
+    ) {
+        return null;
+    }
+    try {
+        const siValue = toSi(numeric, unit as never);
+        return isWithinSafeRange(siValue, range) ? siValue : null;
+    } catch {
+        return null;
+    }
+}
+
+function normalizeMaterialLayerCollection(
+    field: MaterialLayerCollectionFieldDefinition,
+    raw: unknown,
+    unitSystem: UnitSystem,
+): { value?: NormalizedValue; errors: readonly FieldError[] } {
+    if (!Array.isArray(raw)) {
+        return {
+            errors: [segmentError(field.key, 'invalid_layers', `${field.label} must be a list of material layers.`)],
+        };
+    }
+    if (raw.length < field.minItems || raw.length > field.maxItems) {
+        return {
+            errors: [
+                segmentError(
+                    field.key,
+                    'layer_count',
+                    `${field.label} must contain between ${field.minItems} and ${field.maxItems} layers.`,
+                ),
+            ],
+        };
+    }
+
+    const errors: FieldError[] = [];
+    const layers: NormalizedObject[] = [];
+    const seenKeys = new Set<string>();
+    raw.forEach((candidate, index) => {
+        const basePath = `${field.key}.${index}`;
+        if (!isRecord(candidate)) {
+            errors.push(segmentError(basePath, 'invalid_layer', `Layer ${index + 1} is invalid.`));
+            return;
+        }
+        const key = optionalString(candidate, 'key');
+        if (!key || !field.layerKeys.includes(key) || seenKeys.has(key)) {
+            errors.push(segmentError(`${basePath}.key`, 'invalid_layer_key', `Layer ${index + 1} has an invalid key.`));
+            return;
+        }
+        seenKeys.add(key);
+        const enabled = candidate.enabled;
+        if (typeof enabled !== 'boolean') {
+            errors.push(
+                segmentError(
+                    `${basePath}.enabled`,
+                    'invalid_layer_enabled',
+                    `Layer ${index + 1} enabled state is invalid.`,
+                ),
+            );
+            return;
+        }
+        const materialLabel = optionalString(candidate, 'material_label');
+        if (!materialLabel || materialLabel.length > 80) {
+            errors.push(
+                segmentError(
+                    `${basePath}.material_label`,
+                    'invalid_material_label',
+                    `Layer ${index + 1} needs a material label of 80 characters or fewer.`,
+                ),
+            );
+        }
+
+        const normalized: Record<string, NormalizedValue> = {
+            key,
+            enabled,
+            material_label: materialLabel ?? '',
+        };
+        if (!enabled) {
+            layers.push(normalized);
+            return;
+        }
+
+        const ruleKey = optionalString(candidate, 'rule_key');
+        const purchaseMethod = optionalString(candidate, 'purchase_method');
+        const depthConfirmed = candidate.depth_confirmed;
+        const compactedDepth = normalizeNestedMeasurement(
+            candidate,
+            'compacted_depth',
+            'compacted_depth_unit',
+            field.depthUnits[unitSystem],
+            field.defaultDepthUnit[unitSystem],
+            'length',
+            field.safeDepthRangeSi,
+        );
+        const multiplier = parseFiniteDecimal(candidate.loose_volume_multiplier);
+        const waste = parseFiniteDecimal(candidate.waste_percentage);
+        if (!ruleKey) errors.push(segmentError(`${basePath}.rule_key`, 'rule_required', 'Choose a layer reference.'));
+        if (typeof depthConfirmed !== 'boolean') {
+            errors.push(
+                segmentError(`${basePath}.depth_confirmed`, 'confirmation_required', 'Confirm the final depth.'),
+            );
+        }
+        if (compactedDepth === null || compactedDepth === undefined) {
+            errors.push(segmentError(`${basePath}.compacted_depth`, 'invalid_depth', 'Enter a valid compacted depth.'));
+        }
+        if (multiplier === null || !isWithinSafeRange(multiplier, field.safeMultiplierRange)) {
+            errors.push(
+                segmentError(
+                    `${basePath}.loose_volume_multiplier`,
+                    'invalid_multiplier',
+                    `Loose-volume multiplier must be between ${field.safeMultiplierRange.min} and ${field.safeMultiplierRange.max}.`,
+                ),
+            );
+        }
+        if (waste === null || !isWithinSafeRange(waste, field.safeWasteRange)) {
+            errors.push(
+                segmentError(
+                    `${basePath}.waste_percentage`,
+                    'invalid_waste',
+                    `Waste percentage must be between ${field.safeWasteRange.min} and ${field.safeWasteRange.max}.`,
+                ),
+            );
+        }
+        if (!purchaseMethod || !PURCHASE_METHODS.includes(purchaseMethod as (typeof PURCHASE_METHODS)[number])) {
+            errors.push(
+                segmentError(
+                    `${basePath}.purchase_method`,
+                    'invalid_purchase_method',
+                    'Choose a valid purchase method.',
+                ),
+            );
+        }
+
+        const density = normalizeNestedMeasurement(
+            candidate,
+            'purchase_bulk_density',
+            'purchase_bulk_density_unit',
+            field.densityUnits[unitSystem],
+            field.defaultDensityUnit[unitSystem],
+            'density',
+            field.safeDensityRangeSi,
+        );
+        const packageVolume = normalizeNestedMeasurement(
+            candidate,
+            'volume_per_package',
+            'volume_per_package_unit',
+            field.volumeUnits[unitSystem],
+            field.defaultVolumeUnit[unitSystem],
+            'volume',
+            field.safePackageVolumeRangeSi,
+        );
+        const packageMass = normalizeNestedMeasurement(
+            candidate,
+            'mass_per_package',
+            'mass_per_package_unit',
+            field.massUnits[unitSystem],
+            field.defaultMassUnit[unitSystem],
+            'mass',
+            field.safePackageMassRangeSi,
+        );
+        if (density === null)
+            errors.push(segmentError(`${basePath}.purchase_bulk_density`, 'invalid_density', 'Enter a valid density.'));
+        if (packageVolume === null)
+            errors.push(
+                segmentError(
+                    `${basePath}.volume_per_package`,
+                    'invalid_package_volume',
+                    'Enter a valid package volume.',
+                ),
+            );
+        if (packageMass === null)
+            errors.push(
+                segmentError(`${basePath}.mass_per_package`, 'invalid_package_mass', 'Enter a valid package mass.'),
+            );
+
+        const densityBasis = optionalString(candidate, 'density_basis');
+        if (densityBasis !== undefined && !DENSITY_BASES.includes(densityBasis as (typeof DENSITY_BASES)[number])) {
+            errors.push(
+                segmentError(`${basePath}.density_basis`, 'invalid_density_basis', 'Choose a valid density basis.'),
+            );
+        }
+        const unitPrice = optionalString(candidate, 'unit_price');
+        const currency = optionalString(candidate, 'currency');
+        const priceUnit = optionalString(candidate, 'price_unit');
+        if (unitPrice !== undefined && parseFiniteDecimal(unitPrice) === null) {
+            errors.push(segmentError(`${basePath}.unit_price`, 'invalid_price', 'Enter a valid non-negative price.'));
+        }
+        if (currency !== undefined && !/^[A-Za-z]{3}$/.test(currency)) {
+            errors.push(
+                segmentError(`${basePath}.currency`, 'invalid_currency', 'Enter a three-letter currency code.'),
+            );
+        }
+        if (priceUnit !== undefined && !PRICE_UNITS.includes(priceUnit as (typeof PRICE_UNITS)[number])) {
+            errors.push(segmentError(`${basePath}.price_unit`, 'invalid_price_unit', 'Choose a valid price unit.'));
+        }
+
+        if (ruleKey) normalized.rule_key = ruleKey;
+        if (typeof depthConfirmed === 'boolean') normalized.depth_confirmed = depthConfirmed;
+        if (compactedDepth !== null && compactedDepth !== undefined) normalized.compacted_depth = compactedDepth;
+        if (multiplier !== null) normalized.loose_volume_multiplier = multiplier;
+        if (waste !== null) normalized.waste_percentage = waste;
+        if (purchaseMethod) normalized.purchase_method = purchaseMethod;
+        if (density !== null && density !== undefined) normalized.purchase_bulk_density = density;
+        if (densityBasis) normalized.density_basis = densityBasis;
+        if (packageVolume !== null && packageVolume !== undefined) normalized.volume_per_package = packageVolume;
+        if (packageMass !== null && packageMass !== undefined) normalized.mass_per_package = packageMass;
+        if (unitPrice) normalized.unit_price = unitPrice;
+        if (priceUnit) normalized.price_unit = priceUnit;
+        if (currency) normalized.currency = currency.toUpperCase();
+        layers.push(normalized);
+    });
+
+    return errors.length > 0 ? { errors } : { value: layers, errors: [] };
 }
 
 function normalizeSegmentCollection(
@@ -303,6 +544,11 @@ function normalizeField(
 
     if (field.kind === 'area_collection') {
         const result = normalizeAreaCollection(field, raw, unitSystem);
+        return result.errors.length > 0 ? { errors: result.errors } : { value: result.value };
+    }
+
+    if (field.kind === 'material_layer_collection') {
+        const result = normalizeMaterialLayerCollection(field, raw, unitSystem);
         return result.errors.length > 0 ? { errors: result.errors } : { value: result.value };
     }
 

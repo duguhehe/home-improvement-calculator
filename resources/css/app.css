@@ -798,6 +798,222 @@ h3 {
     margin-top: 0;
 }
 
+.paver-calculator-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.paver-calculator-grid > *,
+.paver-calculator-result,
+.paver-calculator-result .calculator-result-section {
+    min-width: 0;
+}
+
+.paver-estimate-notice {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 1.5rem;
+    border-left: 0.3rem solid var(--color-copper);
+    background: var(--color-paper);
+    padding: 1rem;
+    color: var(--color-muted);
+    line-height: 1.55;
+}
+
+.paver-estimate-notice strong {
+    color: var(--color-ink);
+}
+
+.paver-layers-section {
+    margin-top: 2rem;
+    border-top: 1px solid var(--color-line);
+    padding-top: 1.5rem;
+}
+
+.paver-section-heading h2,
+.paver-layer-card legend,
+.paver-result-heading h2 {
+    margin: 0;
+}
+
+.paver-section-heading .eyebrow {
+    margin-bottom: 0.45rem;
+}
+
+.paver-layer-list {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+}
+
+.paver-layer-card {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 0.55rem;
+    background: var(--color-canvas);
+    padding: 1rem;
+}
+
+.paver-layer-card legend {
+    padding-inline: 0.35rem;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 750;
+}
+
+.paver-layer-grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.paver-check-field {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+    min-height: 2.75rem;
+}
+
+.paver-check-field input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.1rem;
+    accent-color: var(--color-forest);
+}
+
+.paver-check-field span {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.paver-check-field label {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.paver-check-field small,
+.paver-source-note {
+    color: var(--color-muted);
+    line-height: 1.5;
+}
+
+.paver-source-note {
+    margin: 1rem 0 0;
+    border-left: 0.2rem solid var(--color-forest);
+    padding-left: 0.8rem;
+    font-size: 0.86rem;
+}
+
+.paver-layer-advanced {
+    margin-top: 1rem;
+    border-top: 1px solid var(--color-line);
+    padding-top: 0.8rem;
+}
+
+.paver-layer-advanced summary {
+    min-height: 2.75rem;
+    color: var(--color-forest);
+    cursor: pointer;
+    font-weight: 750;
+}
+
+.paver-result-heading,
+.paver-shopping-line {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.paver-estimate-badge {
+    flex: 0 0 auto;
+    border-radius: 999px;
+    background: var(--color-moss);
+    padding: 0.4rem 0.75rem;
+    color: var(--color-forest-dark);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.paver-shopping-list {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.paver-shopping-list h3 {
+    margin-bottom: 0.25rem;
+}
+
+.paver-shopping-line {
+    border: 1px solid var(--color-line);
+    border-radius: 0.45rem;
+    background: var(--color-canvas);
+    padding: 1rem;
+}
+
+.paver-shopping-line p,
+.paver-cost-status {
+    margin: 0.35rem 0 0;
+}
+
+.paver-cross-section figure {
+    margin: 1rem 0 0;
+}
+
+.paver-layer-stack {
+    display: grid;
+    border: 1px solid var(--color-line);
+    border-radius: 0.45rem;
+    overflow: hidden;
+}
+
+.paver-cross-layer {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    border-bottom: 1px solid rgb(23 35 29 / 22%);
+    padding: 0.75rem 1rem;
+    color: var(--color-ink);
+    font-weight: 700;
+}
+
+.paver-cross-layer:last-child {
+    border-bottom: 0;
+}
+
+.paver-cross-layer.is-pavers {
+    background: repeating-linear-gradient(90deg, #c77a52 0 3rem, #f0b08b 3rem 3.15rem);
+}
+
+.paver-cross-layer.is-bedding {
+    background: repeating-linear-gradient(135deg, #ead39f 0 0.4rem, #f7e8c5 0.4rem 0.8rem);
+}
+
+.paver-cross-layer.is-base {
+    background: repeating-radial-gradient(circle at 0 0, #b9b6aa 0 0.16rem, #dedbd2 0.18rem 0.55rem);
+}
+
+.paver-cross-layer.is-subgrade {
+    background: #b88968;
+}
+
+.paver-cross-section figcaption {
+    margin-top: 0.6rem;
+    color: var(--color-muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
 .drywall-result-heading,
 .drywall-shopping-line {
     display: flex;
@@ -1211,7 +1427,9 @@ h3 {
 
     .calculator-result-metric,
     .drywall-result-heading,
-    .drywall-shopping-line {
+    .drywall-shopping-line,
+    .paver-result-heading,
+    .paver-shopping-line {
         flex-wrap: wrap;
     }
 }
@@ -1272,6 +1490,11 @@ h3 {
         gap: 2rem;
     }
 
+    .paver-calculator-grid {
+        grid-template-columns: minmax(0, 1.08fr) minmax(22rem, 0.92fr);
+        gap: 2rem;
+    }
+
     .calculator-dimension-grid,
     .flooring-options-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1281,6 +1504,10 @@ h3 {
     .drywall-rule-grid,
     .drywall-total-area-grid,
     .drywall-common-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .paver-layer-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 

@@ -17,6 +17,7 @@ describe('precision and purchasing policies', () => {
         expect(roundWithPolicy(1.005, 'area_practical')).toBe(1.01);
         expect(roundWithPolicy(-1.005, 'area_practical')).toBe(-1.01);
         expect(roundWithPolicy(12.34, 'percent_practical')).toBe(12.3);
+        expect(roundWithPolicy(1.155, 'ratio_practical')).toBe(1.155);
         expect(formatWithPolicy(12.5, 'length_practical')).toBe('12.5');
     });
 

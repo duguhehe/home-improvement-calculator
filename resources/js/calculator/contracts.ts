@@ -16,18 +16,23 @@ export type PrecisionPolicyKey =
     | 'volume_practical'
     | 'currency_minor_unit'
     | 'spacing_layout'
+    | 'ratio_practical'
     | 'percent_practical';
 
-export type UnitCategory = 'length' | 'area' | 'volume' | 'mass' | 'count' | 'package' | 'currency';
+export type UnitCategory =
+    'length' | 'area' | 'volume' | 'mass' | 'density' | 'ratio' | 'count' | 'package' | 'currency';
 
 export type LengthUnit = 'mm' | 'cm' | 'm' | 'in' | 'ft';
 export type AreaUnit = 'mm2' | 'cm2' | 'm2' | 'in2' | 'ft2' | 'yd2';
 export type VolumeUnit = 'l' | 'm3' | 'ft3' | 'yd3';
 export type MassUnit = 'kg' | 'lb' | 'us_ton';
+export type DensityUnit = 'kg_m3' | 'lb_ft3';
+export type RatioUnit = 'ratio';
 export type CountUnit = 'each';
 export type PackageUnit = 'package';
 export type CurrencyUnit = 'currency_minor';
-export type UnitCode = LengthUnit | AreaUnit | VolumeUnit | MassUnit | CountUnit | PackageUnit | CurrencyUnit;
+export type UnitCode =
+    LengthUnit | AreaUnit | VolumeUnit | MassUnit | DensityUnit | RatioUnit | CountUnit | PackageUnit | CurrencyUnit;
 
 export type UnitForCategory<C extends UnitCategory> = C extends 'length'
     ? LengthUnit
@@ -37,11 +42,15 @@ export type UnitForCategory<C extends UnitCategory> = C extends 'length'
         ? VolumeUnit
         : C extends 'mass'
           ? MassUnit
-          : C extends 'count'
-            ? CountUnit
-            : C extends 'package'
-              ? PackageUnit
-              : CurrencyUnit;
+          : C extends 'density'
+            ? DensityUnit
+            : C extends 'ratio'
+              ? RatioUnit
+              : C extends 'count'
+                ? CountUnit
+                : C extends 'package'
+                  ? PackageUnit
+                  : CurrencyUnit;
 
 export type FieldError = Readonly<{
     field: string;

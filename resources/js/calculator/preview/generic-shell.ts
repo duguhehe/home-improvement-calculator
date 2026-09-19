@@ -73,6 +73,10 @@ function renderField(field: FieldDefinition, unitSystem: UnitSystem): HTMLElemen
         input.placeholder = 'USD';
         input.setAttribute('aria-describedby', description.id);
         wrapper.append(input);
+    } else if (field.kind === 'material_layer_collection') {
+        const note = createElement('p', 'calculator-help');
+        note.textContent = 'This field uses its calculator-specific accessible layer editor.';
+        wrapper.append(note);
     } else {
         const controlGroup = createElement('div', 'calculator-control-group');
         const input = createElement('input', 'calculator-control');

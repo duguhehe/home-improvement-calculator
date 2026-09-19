@@ -24,7 +24,7 @@ export type NumericFieldDefinition = BaseField &
 export type MeasurementFieldDefinition = BaseField &
     Readonly<{
         kind: 'measurement';
-        quantity: Extract<UnitCategory, 'length' | 'area' | 'volume' | 'mass'>;
+        quantity: Extract<UnitCategory, 'length' | 'area' | 'volume' | 'mass' | 'density'>;
         safeRangeSi: SafeRange;
         units: Readonly<Record<UnitSystem, readonly UnitCode[]>>;
         defaultUnit: Readonly<Record<UnitSystem, UnitCode>>;
@@ -74,6 +74,28 @@ export type SegmentCollectionFieldDefinition = BaseField &
         maxFixedPositions: number;
     }>;
 
+export type MaterialLayerCollectionFieldDefinition = BaseField &
+    Readonly<{
+        kind: 'material_layer_collection';
+        minItems: number;
+        maxItems: number;
+        layerKeys: readonly string[];
+        safeDepthRangeSi: SafeRange;
+        safeMultiplierRange: SafeRange;
+        safeWasteRange: SafeRange;
+        safeDensityRangeSi: SafeRange;
+        safePackageVolumeRangeSi: SafeRange;
+        safePackageMassRangeSi: SafeRange;
+        depthUnits: Readonly<Record<UnitSystem, readonly UnitCode[]>>;
+        defaultDepthUnit: Readonly<Record<UnitSystem, UnitCode>>;
+        densityUnits: Readonly<Record<UnitSystem, readonly UnitCode[]>>;
+        defaultDensityUnit: Readonly<Record<UnitSystem, UnitCode>>;
+        volumeUnits: Readonly<Record<UnitSystem, readonly UnitCode[]>>;
+        defaultVolumeUnit: Readonly<Record<UnitSystem, UnitCode>>;
+        massUnits: Readonly<Record<UnitSystem, readonly UnitCode[]>>;
+        defaultMassUnit: Readonly<Record<UnitSystem, UnitCode>>;
+    }>;
+
 export type FieldDefinition =
     | NumericFieldDefinition
     | MeasurementFieldDefinition
@@ -81,7 +103,8 @@ export type FieldDefinition =
     | BooleanFieldDefinition
     | SegmentCollectionFieldDefinition
     | CurrencyFieldDefinition
-    | AreaCollectionFieldDefinition;
+    | AreaCollectionFieldDefinition
+    | MaterialLayerCollectionFieldDefinition;
 
 export type ResultSectionDefinition = Readonly<{
     key: string;

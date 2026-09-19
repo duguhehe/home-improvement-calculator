@@ -29,8 +29,8 @@ class FlooringBoxPageTest extends TestCase
             ->assertDontSee('room=120');
     }
 
-    public function test_stage_five_route_is_not_exposed(): void
+    public function test_stage_six_admin_route_is_not_exposed(): void
     {
-        $this->get('/pavers/paver-base-calculator/')->assertNotFound();
+        $this->get('/admin/calculators')->assertNotFound();
     }
 }
