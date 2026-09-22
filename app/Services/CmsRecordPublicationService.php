@@ -49,7 +49,7 @@ class CmsRecordPublicationService
         }
         if ($model instanceof CalculatorRuleSet) {
             $manifestRule = $this->manifest->rule($model->key, $model->version);
-            if ($manifestRule === null || $model->schema_version !== ($manifestRule['schemaVersion'] ?? null) || $model->rules_json !== ($manifestRule['data'] ?? null)) {
+            if ($manifestRule === null || $model->schema_version !== ($manifestRule['schemaVersion'] ?? null) || ! JsonDataComparator::same($model->rules_json, $manifestRule['data'] ?? null)) {
                 $errors[] = 'Rule key, version, schema, and data must exactly match the code-owned manifest.';
             }
             if (! $model->source()->published()->where('is_active', true)->exists()) {

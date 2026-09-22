@@ -78,7 +78,7 @@ class CalculatorPublicationService
                 $databaseRule->schema_version !== ($manifestRule['schemaVersion'] ?? null) ||
                 $databaseRule->status !== 'published' ||
                 ! $databaseRule->is_active ||
-                $databaseRule->rules_json !== ($manifestRule['data'] ?? null) ||
+                ! JsonDataComparator::same($databaseRule->rules_json, $manifestRule['data'] ?? null) ||
                 ! $databaseRule->source()->published()->where('is_active', true)->exists()
             ) {
                 $errors[] = "Required rule {$identity} is stale, invalid, or unavailable.";

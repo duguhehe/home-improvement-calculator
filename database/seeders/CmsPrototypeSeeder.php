@@ -9,6 +9,7 @@ use App\Models\Material;
 use App\Models\Source;
 use App\Services\CalculatorManifestService;
 use App\Services\CalculatorPublicationService;
+use App\Services\JsonDataComparator;
 use App\Services\StructuredContentService;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Model;
@@ -316,7 +317,7 @@ class CmsPrototypeSeeder extends Seeder
             if ($actual instanceof \DateTimeInterface && is_string($value)) {
                 $actual = $actual->format('Y-m-d');
             }
-            if ($actual !== $value) {
+            if (is_array($actual) && is_array($value) ? ! JsonDataComparator::same($actual, $value) : $actual !== $value) {
                 return false;
             }
         }
