@@ -93,7 +93,7 @@ jobs:
                   health="$(curl --fail --silent --show-error -H 'Accept: application/json' http://127.0.0.1:8000/health)"
                   php -r '$health = json_decode($argv[1], true, 512, JSON_THROW_ON_ERROR); if (($health["status"] ?? null) !== "ok" || ($health["checks"]["application"] ?? null) !== "ok" || ($health["checks"]["database"] ?? null) !== "ok" || ($health["checks"]["cache"] ?? null) !== "ok" || count($health["checks"] ?? []) !== 3) { fwrite(STDERR, "Health checks failed.\n"); exit(1); }' "$health"
             - run: composer format:check
-            - run: php artisan test
+            - run: php artisan test --display-warnings --fail-on-warning --no-ansi
             - run: npm run format:check
             - run: npm run lint
             - run: npm run typecheck
