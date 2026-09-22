@@ -42,4 +42,31 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    public function adminReader(): static
+    {
+        return $this->state(fn () => [
+            'can_access_admin' => true,
+            'can_edit_content' => false,
+            'can_publish_content' => false,
+        ]);
+    }
+
+    public function adminEditor(): static
+    {
+        return $this->state(fn () => [
+            'can_access_admin' => true,
+            'can_edit_content' => true,
+            'can_publish_content' => false,
+        ]);
+    }
+
+    public function adminPublisher(): static
+    {
+        return $this->state(fn () => [
+            'can_access_admin' => true,
+            'can_edit_content' => true,
+            'can_publish_content' => true,
+        ]);
+    }
 }

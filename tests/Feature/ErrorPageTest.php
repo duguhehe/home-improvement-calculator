@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ErrorPageTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_not_found_response_uses_the_public_error_shell(): void
     {
         $this->get('/this-page-does-not-exist')

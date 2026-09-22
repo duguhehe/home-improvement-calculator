@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class HomePageTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_home_page_renders_the_configured_product_shell(): void
     {
         config(['app.name' => 'Configured Application Name']);
@@ -26,7 +29,7 @@ class HomePageTest extends TestCase
         $this->get('/flooring/flooring-box-calculator/')->assertOk();
         $this->get('/drywall/drywall-screw-calculator/')->assertOk();
         $this->get('/pavers/paver-base-calculator/')->assertOk();
-        $this->get('/admin/calculators')->assertNotFound();
+        $this->get('/admin/calculators')->assertRedirect('/admin/login');
     }
 
     public function test_private_storage_routes_are_not_exposed_in_stage_zero(): void

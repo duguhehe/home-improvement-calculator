@@ -1,0 +1,428 @@
+{
+    "schemaVersion": "1.1.0",
+    "definitions": [
+        {
+            "key": "drywall_screw",
+            "version": "1.0.0",
+            "route": "/drywall/drywall-screw-calculator/",
+            "visibility": "public",
+            "formula": { "key": "fastener_grid_v1", "version": "1.0.0" },
+            "requiredRules": [
+                { "key": "usg_j371_wall_single_layer", "version": "1.0.0", "sourceId": "usg_j371_rev_9_15" },
+                { "key": "usg_j371_ceiling_single_layer", "version": "1.0.0", "sourceId": "usg_j371_rev_9_15" }
+            ]
+        },
+        {
+            "key": "fence_post_spacing",
+            "version": "1.0.0",
+            "route": "/fence/fence-post-spacing-calculator/",
+            "visibility": "public",
+            "formula": { "key": "linear_equal_spacing_v1", "version": "1.0.0" },
+            "requiredRules": []
+        },
+        {
+            "key": "flooring_box",
+            "version": "1.0.0",
+            "route": "/flooring/flooring-box-calculator/",
+            "visibility": "public",
+            "formula": { "key": "coverage_package_v1", "version": "1.0.0" },
+            "requiredRules": []
+        },
+        {
+            "key": "paver_base",
+            "version": "1.0.0",
+            "route": "/pavers/paver-base-calculator/",
+            "visibility": "public",
+            "formula": { "key": "layer_volume_v1", "version": "1.0.0" },
+            "requiredRules": [
+                {
+                    "key": "belgard_pedestrian_base_4_6in_reference",
+                    "version": "1.0.0",
+                    "sourceId": "belgard_installation_guidelines_2026_09_18"
+                },
+                {
+                    "key": "belgard_pedestrian_bedding_1in_reference",
+                    "version": "1.0.0",
+                    "sourceId": "belgard_installation_guidelines_2026_09_18"
+                }
+            ]
+        },
+        {
+            "key": "stage1_dummy_preview",
+            "version": "1.0.0",
+            "route": "/__dev/calculator-preview",
+            "visibility": "development",
+            "formula": { "key": "stage1_dummy_passthrough", "version": "1.0.0" },
+            "requiredRules": []
+        }
+    ],
+    "formulas": [
+        {
+            "key": "coverage_package_v1",
+            "version": "1.0.0",
+            "sourceFile": "resources/js/calculator/formulas/coverage-package-v1.ts"
+        },
+        {
+            "key": "fastener_grid_v1",
+            "version": "1.0.0",
+            "sourceFile": "resources/js/calculator/formulas/fastener-grid-v1.ts"
+        },
+        {
+            "key": "layer_volume_v1",
+            "version": "1.0.0",
+            "sourceFile": "resources/js/calculator/formulas/layer-volume-v1.ts"
+        },
+        {
+            "key": "linear_equal_spacing_v1",
+            "version": "1.0.0",
+            "sourceFile": "resources/js/calculator/formulas/linear-equal-spacing-v1.ts"
+        },
+        {
+            "key": "stage1_dummy_passthrough",
+            "version": "1.0.0",
+            "sourceFile": "resources/js/calculator/formulas/stage1-dummy.ts"
+        }
+    ],
+    "rules": [
+        {
+            "key": "belgard_pedestrian_base_4_6in_reference",
+            "version": "1.0.0",
+            "schemaVersion": "1.0.0",
+            "sourceId": "belgard_installation_guidelines_2026_09_18",
+            "data": {
+                "schemaVersion": "1.0.0",
+                "key": "belgard_pedestrian_base_4_6in_reference",
+                "version": "1.0.0",
+                "status": "published",
+                "applicationTypes": ["patio", "walkway"],
+                "layerType": "aggregate_base",
+                "materialScope": "Compacted granular aggregate below conventional residential concrete pavers.",
+                "compactedDepth": {
+                    "kind": "range",
+                    "minimumMetres": 0.1016,
+                    "maximumMetres": 0.1524,
+                    "citedUnit": "4–6 in compacted granular aggregate"
+                },
+                "referenceOnly": true,
+                "userConfirmationRequired": true,
+                "source": {
+                    "identifier": "belgard_installation_guidelines_2026_09_18",
+                    "publisher": "Belgard",
+                    "sourceType": "manufacturer_installation_guidance",
+                    "jurisdiction": "United States; Belgard residential installation guidance",
+                    "citation": "Paver and Wall Installation Guidelines, “Base” section.",
+                    "url": "https://www.belgard.com/plan-design/installation-beyond/installation/",
+                    "retrievedDate": "2026-09-18"
+                },
+                "limitations": [
+                    "Manufacturer installation guidance for conventional residential concrete pavers; it is not a structural design or universal code rule.",
+                    "Soil, drainage, climate, frost, loading, paver system, and project-specific conditions can require a different section.",
+                    "Not for permeable paving, weak subgrade, commercial or heavy loading, or a tested proprietary assembly without project-specific design."
+                ],
+                "warnings": [
+                    "Confirm the final section with current manufacturer instructions, local requirements, the material supplier, and a qualified designer when conditions warrant.",
+                    "The source does not provide a loose-volume multiplier or bulk density; enter only supplier- or site-confirmed values."
+                ]
+            }
+        },
+        {
+            "key": "belgard_pedestrian_bedding_1in_reference",
+            "version": "1.0.0",
+            "schemaVersion": "1.0.0",
+            "sourceId": "belgard_installation_guidelines_2026_09_18",
+            "data": {
+                "schemaVersion": "1.0.0",
+                "key": "belgard_pedestrian_bedding_1in_reference",
+                "version": "1.0.0",
+                "status": "published",
+                "applicationTypes": ["patio", "walkway"],
+                "layerType": "bedding_layer",
+                "materialScope": "Leveled bedding sand over a conventional compacted aggregate base.",
+                "compactedDepth": {
+                    "kind": "minimum",
+                    "minimumMetres": 0.0254,
+                    "citedUnit": "at least 1 in bedding sand"
+                },
+                "referenceOnly": true,
+                "userConfirmationRequired": true,
+                "source": {
+                    "identifier": "belgard_installation_guidelines_2026_09_18",
+                    "publisher": "Belgard",
+                    "sourceType": "manufacturer_installation_guidance",
+                    "jurisdiction": "United States; Belgard residential installation guidance",
+                    "citation": "Paver and Wall Installation Guidelines, “Bedding Sand” section.",
+                    "url": "https://www.belgard.com/plan-design/installation-beyond/installation/",
+                    "retrievedDate": "2026-09-18"
+                },
+                "limitations": [
+                    "Manufacturer installation guidance for conventional residential concrete pavers; it is not a structural design or universal code rule.",
+                    "Soil, drainage, climate, frost, loading, paver system, and project-specific conditions can require a different section.",
+                    "Not for permeable paving, weak subgrade, commercial or heavy loading, or a tested proprietary assembly without project-specific design."
+                ],
+                "warnings": [
+                    "Confirm the final section with current manufacturer instructions, local requirements, the material supplier, and a qualified designer when conditions warrant.",
+                    "The source does not provide a loose-volume multiplier or bulk density; enter only supplier- or site-confirmed values."
+                ]
+            }
+        },
+        {
+            "key": "usg_j371_ceiling_single_layer",
+            "version": "1.0.0",
+            "schemaVersion": "1.0.0",
+            "sourceId": "usg_j371_rev_9_15",
+            "data": {
+                "schemaVersion": "1.0.0",
+                "key": "usg_j371_ceiling_single_layer",
+                "version": "1.0.0",
+                "status": "published",
+                "installationType": "ceiling",
+                "framingApplicability": { "types": ["wood"], "maximumSpacingMetres": 0.4064 },
+                "sheetApplicability": {
+                    "thicknessesInches": [0.5, 0.625],
+                    "supportedLayers": [1],
+                    "dimensionPolicy": "User-entered sheet dimensions; verify the chosen USG panel and orientation."
+                },
+                "fieldSpacingMetres": 0.3048,
+                "edgeSpacingMetres": 0.3048,
+                "source": {
+                    "identifier": "usg_j371_rev_9_15",
+                    "publisher": "USG Corporation",
+                    "sourceType": "manufacturer_guide",
+                    "jurisdiction": "United States; USG product guidance",
+                    "citation": "USG Sheetrock Brand Installation and Finishing Guide, J371/rev. 9-15, Frame Spacing for Single-Layer Application table and Screw Attachment section.",
+                    "url": "https://www.usg.com/content/dam/USG_Marketing_Communications/united_states/product_promotional_materials/finished_assets/sheetrock-gypsum-panels-installation-guide-en-J371.pdf",
+                    "retrievedDate": "2026-09-14"
+                },
+                "limitations": [
+                    "USG product guidance for mechanically screw-attached, single-layer gypsum panels; it is not a universal building-code rule.",
+                    "Not for fire-rated, acoustically tested, shear, adhesive, resilient-channel, wet-area, or other special assemblies.",
+                    "Confirm panel thickness, orientation, framing, fastener type and current instructions for the selected product and project."
+                ],
+                "warning": "Verify current USG instructions, panel orientation, ceiling loading, design documents, and local code before fastening."
+            }
+        },
+        {
+            "key": "usg_j371_wall_single_layer",
+            "version": "1.0.0",
+            "schemaVersion": "1.0.0",
+            "sourceId": "usg_j371_rev_9_15",
+            "data": {
+                "schemaVersion": "1.0.0",
+                "key": "usg_j371_wall_single_layer",
+                "version": "1.0.0",
+                "status": "published",
+                "installationType": "wall",
+                "framingApplicability": { "types": ["wood"], "maximumSpacingMetres": 0.6096 },
+                "sheetApplicability": {
+                    "thicknessesInches": [0.5, 0.625],
+                    "supportedLayers": [1],
+                    "dimensionPolicy": "User-entered sheet dimensions; verify the chosen USG panel and orientation."
+                },
+                "fieldSpacingMetres": 0.4064,
+                "edgeSpacingMetres": 0.4064,
+                "source": {
+                    "identifier": "usg_j371_rev_9_15",
+                    "publisher": "USG Corporation",
+                    "sourceType": "manufacturer_guide",
+                    "jurisdiction": "United States; USG product guidance",
+                    "citation": "USG Sheetrock Brand Installation and Finishing Guide, J371/rev. 9-15, Frame Spacing for Single-Layer Application table and Screw Attachment section.",
+                    "url": "https://www.usg.com/content/dam/USG_Marketing_Communications/united_states/product_promotional_materials/finished_assets/sheetrock-gypsum-panels-installation-guide-en-J371.pdf",
+                    "retrievedDate": "2026-09-14"
+                },
+                "limitations": [
+                    "USG product guidance for mechanically screw-attached, single-layer gypsum panels; it is not a universal building-code rule.",
+                    "Not for fire-rated, acoustically tested, shear, adhesive, resilient-channel, wet-area, or other special assemblies.",
+                    "Confirm panel thickness, orientation, framing, fastener type and current instructions for the selected product and project."
+                ],
+                "warning": "Verify current USG instructions, the selected assembly, design documents, and local code before fastening."
+            }
+        }
+    ],
+    "sourceFiles": [
+        {
+            "path": "resources/js/calculator/analytics.ts",
+            "sha256": "267be0403d89b6035c96ded36f3e74f596ac6f0ccb2432111275a8eea95891f9"
+        },
+        {
+            "path": "resources/js/calculator/catalog-validator.ts",
+            "sha256": "e247af5ca5206ea8039906a925988401a2d0003453f08e1f6a4dc3dba653e7ca"
+        },
+        {
+            "path": "resources/js/calculator/catalog.ts",
+            "sha256": "3681e2d43cf59489bea87f046a1c5cfcf769c3ab5977f2db45747197047efba8"
+        },
+        {
+            "path": "resources/js/calculator/contracts.ts",
+            "sha256": "78be23dba933384b9f9069e3f2c1819ba3458a88c28903fbf21a2d186ea78d06"
+        },
+        {
+            "path": "resources/js/calculator/create-engine.ts",
+            "sha256": "d01c677fcfeb5baabc7a0ab8eccf5c123f4d5baca7d715985b776b430f6b3182"
+        },
+        {
+            "path": "resources/js/calculator/definition.ts",
+            "sha256": "f6c86820877ff244ba959522e4545c87a8dde1a7a140802d1a270a6cbf173112"
+        },
+        {
+            "path": "resources/js/calculator/definitions/drywall-screw.ts",
+            "sha256": "8232e8a05b65e72e54b1f9cebf6e1e4320d841bf668277b3ebfc00ee38c28907"
+        },
+        {
+            "path": "resources/js/calculator/definitions/fence-post-spacing.ts",
+            "sha256": "263059fab360069b4c1d16a6d0c7775893adc560220f26111fc0d66a60d67ff9"
+        },
+        {
+            "path": "resources/js/calculator/definitions/flooring-box.ts",
+            "sha256": "ab7a412be4f57e1fa62df424fbfc4307d98731147f83efac71328b89d81bacc3"
+        },
+        {
+            "path": "resources/js/calculator/definitions/paver-base.ts",
+            "sha256": "f4e5ba83bb6ddb1476883266a57fb6e58a772baf13a122678b3d720aa3fad0d5"
+        },
+        {
+            "path": "resources/js/calculator/definitions/stage1-dummy.ts",
+            "sha256": "9b799af48c6451265574aa285fc549ea0ab3217882c2d085aa55ab7b78b72bf6"
+        },
+        {
+            "path": "resources/js/calculator/drywall-screw-identifiers.ts",
+            "sha256": "d012ebd992e51146fd52c09705c6a012beb4c99eb0445e089524d66290b2347f"
+        },
+        {
+            "path": "resources/js/calculator/engine.ts",
+            "sha256": "64b869bdf2ea4d291a5e9bbaf885c0b319b00727214e84d4abcd0c2e5590a0a0"
+        },
+        {
+            "path": "resources/js/calculator/fastener-grid.ts",
+            "sha256": "4b6bd4aadc5b5a159d39b95c077712c84b8f6f10bd3f89523e11bc395c1d9844"
+        },
+        {
+            "path": "resources/js/calculator/feet-inches.ts",
+            "sha256": "08fa12f30d4e9398ef55799497e487e066c270bfaa665323807dda5b3f68a805"
+        },
+        {
+            "path": "resources/js/calculator/fence-post-spacing-identifiers.ts",
+            "sha256": "6c54587b33bd4bbb561c75545d538cb677fe68a10f717801af80c2ea12e464ac"
+        },
+        {
+            "path": "resources/js/calculator/flooring-box-identifiers.ts",
+            "sha256": "45e47a444a926947d85930483016398bc0d80c55f1b143206fc77116ee42e2a0"
+        },
+        {
+            "path": "resources/js/calculator/formulas/coverage-package-v1.ts",
+            "sha256": "f0e8db8f80f7b34c2d99bae3766713f32737720fe4d69db6c1ac3d4afc4d9e4d"
+        },
+        {
+            "path": "resources/js/calculator/formulas/fastener-grid-v1.ts",
+            "sha256": "212206ad544fb43e50b05ee0cb257595961eb21a67861958aeefd6d6deb05d87"
+        },
+        {
+            "path": "resources/js/calculator/formulas/layer-volume-v1.ts",
+            "sha256": "ad0648cbae3a6cfde92b04d43bac76a2b3ba9e87b435b4d6e280225f5431a840"
+        },
+        {
+            "path": "resources/js/calculator/formulas/linear-equal-spacing-v1.ts",
+            "sha256": "be09630d52012473250f8b1a13b029211f3b35b1eeb0c4f472fca7bd60cabf36"
+        },
+        {
+            "path": "resources/js/calculator/formulas/stage1-dummy.ts",
+            "sha256": "b460a507ca02bdb035b239d6b708f395a0e745411676a584dd18014d92f9c570"
+        },
+        {
+            "path": "resources/js/calculator/geometry.ts",
+            "sha256": "290b669d8d7df811edb9b12ca9a165080b9a4bc56462b44b89f91b217c76cb3b"
+        },
+        {
+            "path": "resources/js/calculator/manifest.ts",
+            "sha256": "554917d95bda94337a91e6835259f49e294db9a8d806a166a430a3974a21dc7e"
+        },
+        {
+            "path": "resources/js/calculator/pages/drywall-screw.ts",
+            "sha256": "06667048ef6611ab786e890535853847ea7d0547f7a14caa89d08586f0e09c3c"
+        },
+        {
+            "path": "resources/js/calculator/pages/fence-post-spacing.ts",
+            "sha256": "f8777febee1f40d4cff505059dfe8f0a9b646d7149777213486252cc69b72882"
+        },
+        {
+            "path": "resources/js/calculator/pages/flooring-box.ts",
+            "sha256": "c81fea814f41d2571388d3a3f8e350bb7dea7d72de30d33cbcb651301c1e8fe3"
+        },
+        {
+            "path": "resources/js/calculator/pages/paver-base.ts",
+            "sha256": "b43ffaf2251102a7a21f9b64a20092dddfcd57c6a99e1566e8c043d39d2acb97"
+        },
+        {
+            "path": "resources/js/calculator/paver-base-identifiers.ts",
+            "sha256": "cf9fd2d22cbe58dc5a495d512c5bf4f1d33105c6368f0b929deca5d40633b84e"
+        },
+        {
+            "path": "resources/js/calculator/plugin.ts",
+            "sha256": "bf9e324227ed5fc0a59a8f959622678bf8f619e5634da4b0d92036590b7aeaa9"
+        },
+        {
+            "path": "resources/js/calculator/precision.ts",
+            "sha256": "dc88c230ed703ad0512077637137db77c29a6939b3cee67224b397cde3bb0f2a"
+        },
+        {
+            "path": "resources/js/calculator/preview/generic-shell.ts",
+            "sha256": "94af4c7669011a1c7f7eb1d3d25289e569f8d152379535c107affd0541249e37"
+        },
+        {
+            "path": "resources/js/calculator/purchasing.ts",
+            "sha256": "21882bde08f53f42984aeb5c9372e3f2c84a0ef2c421a37cfe3d19d46aa5dac7"
+        },
+        {
+            "path": "resources/js/calculator/registry.ts",
+            "sha256": "8d4b2b04ca4eb458d10d6275869b9da1861f6f2d7fe485a8b60c4a8641ed9df8"
+        },
+        {
+            "path": "resources/js/calculator/result-view-model.ts",
+            "sha256": "df02ec9026779d2ffe6425cc98f572dd6169fd3e9da085a5fd9525930b52f5a0"
+        },
+        {
+            "path": "resources/js/calculator/rules/drywall-fastening.ts",
+            "sha256": "78c17a40743722e51533d964811a479f84c4960e0fc64ce627ea3ae721f9fcc0"
+        },
+        {
+            "path": "resources/js/calculator/rules/paver-layers.ts",
+            "sha256": "06ccc7db57b29643dcc38543eee02c5fae56d124e5b405dd2b774639b181ee04"
+        },
+        {
+            "path": "resources/js/calculator/stage1-dummy-identifiers.ts",
+            "sha256": "d2b722e5a4e882aed35375ee1f303da6bd11e19f1195ba470d477cc9b63af250"
+        },
+        {
+            "path": "resources/js/calculator/ui/calculator-dom.ts",
+            "sha256": "d98cc220f41504206ce0a371a40a9d35304014069c9cb4fca84cb870b4359691"
+        },
+        {
+            "path": "resources/js/calculator/ui/length-input.ts",
+            "sha256": "8287aebccd83881cac9e6ef13ef3ec47f65a3f9eadfd75d8e47949094682ced1"
+        },
+        {
+            "path": "resources/js/calculator/ui/rectangle-area-builder.ts",
+            "sha256": "8f2e3321112de5744724c57b072dee5f5571e3e45701671e303ea244014db620"
+        },
+        {
+            "path": "resources/js/calculator/ui/result-dom.ts",
+            "sha256": "2171f2fd4dfb0d848652cdb56dfa9e50e005053fa69fe1c99880a428a940feaa"
+        },
+        {
+            "path": "resources/js/calculator/units.ts",
+            "sha256": "9dc6e80f6cd72ef5891f400deb15c72821d9db92096b58d78d188d5a155ab27b"
+        },
+        {
+            "path": "resources/js/calculator/validate-cli.ts",
+            "sha256": "08561855e7e8eb5f88cfa8a407c4738b1fe2ffdbdc41834e629286c12717a9cc"
+        },
+        {
+            "path": "resources/js/calculator/validation.ts",
+            "sha256": "71567e7d76371257644162753f4d5f10d2e64b070b3932970bc7a59a4f3a5b3b"
+        },
+        {
+            "path": "resources/js/calculator/visualizations/fence-post-spacing.ts",
+            "sha256": "8f2926159edf0eb44acc2f6cf4379f78dba4aca4bbc0b50be14d87bd5625d244"
+        }
+    ],
+    "digest": "bb1c667f32f64ae9030401afcab00c24463f2a2956625aa96fc151d07f5b694b"
+}

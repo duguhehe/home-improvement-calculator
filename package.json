@@ -4,6 +4,7 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
+        "calculators:manifest": "node resources/js/calculator/validate-cli.ts --write-manifest",
         "calculators:validate": "node resources/js/calculator/validate-cli.ts",
         "dev": "vite",
         "format": "prettier --write .",

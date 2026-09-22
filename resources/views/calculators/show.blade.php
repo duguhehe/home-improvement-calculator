@@ -1,0 +1,30 @@
+@extends('layouts.app')
+
+@section('title', $calculator->seo_title.' | '.config('app.name'))
+@section('meta_description', $calculator->meta_description)
+@section('canonical', rtrim(config('app.url'), '/').$calculator->path)
+@if($preview) @section('robots', 'noindex, nofollow, noarchive') @endif
+
+@section('content')
+    @if($preview)
+        <div class="preview-banner" role="status"><strong>Editorial preview</strong> — this content is not public and is not indexable. Status: {{ $calculator->status }}.</div>
+    @endif
+    <section class="calculator-page-hero {{ str_replace('_', '-', $calculator->key) }}-page-hero">
+        <div class="shell">
+            <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="{{ route('home') }}">Home</a></li><li aria-current="page">{{ $calculator->title }}</li></ol></nav>
+            <div class="calculator-page-heading"><p class="eyebrow">{{ $calculator->category->name }}</p><h1>{{ $calculator->h1 }}</h1><p>{{ $calculator->short_description }}</p></div>
+            <div
+                data-calculator-key="{{ $calculator->key }}"
+                @if($calculator->key === 'fence_post_spacing') data-fence-post-spacing-calculator @endif
+                @if($calculator->key === 'flooring_box') data-flooring-box-calculator @endif
+                @if($calculator->key === 'drywall_screw') data-drywall-screw-calculator @endif
+                @if($calculator->key === 'paver_base') data-paver-base-calculator @endif
+            >
+                <p class="calculator-loading">Loading the calculator…</p>
+                <noscript><p class="calculator-noscript">JavaScript is required for the interactive estimate. The method, assumptions, limitations, and source information below remain available.</p></noscript>
+            </div>
+        </div>
+    </section>
+    <x-cms.structured-content :content="$calculator->content_json" />
+    <section class="calculator-content-section"><div class="shell"><article><p class="eyebrow">Calculation provenance</p><h2>Code-owned calculation engine</h2><p>Definition <code>{{ $calculator->definition_key }}</code> {{ $calculator->definition_version }} uses formula <code>{{ $calculator->formula_key }}</code> {{ $calculator->formula_version }}. Editorial content and database records cannot execute or replace the formula.</p>@if($calculator->sources->isNotEmpty())<h3>Required sources</h3><ul class="content-list">@foreach($calculator->sources as $source)<li>{{ $source->publisher }} — {{ $source->citation }} (version {{ $source->version }})</li>@endforeach</ul>@endif</article></div></section>
+@endsection

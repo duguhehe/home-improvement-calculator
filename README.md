@@ -40,6 +40,22 @@ php artisan serve
 npm run dev
 ```
 
+## CMS administration
+
+Stage 6 adds a server-rendered administration area at `/admin`. No administrator is seeded. After running migrations, provision an account interactively so the password is hidden and does not enter shell history:
+
+```bash
+php artisan admin:create
+```
+
+Choose `reader`, `editor`, or `publisher`; publication remains a separate permission. Calculator publication fails closed unless the database content, sources, versioned rule sets, and deterministic TypeScript-owned manifest agree. Re-run the CMS-aware integrity gate after content or code changes:
+
+```bash
+php artisan calculators:validate
+```
+
+When Calculator Core TypeScript, definitions, formulas, or rule seeds change, regenerate the checked-in manifest with `npm run calculators:manifest` and review the versioned catalog/seed migration before deployment. The manifest includes source-file fingerprints; a missing or stale artifact blocks publication. Deploy the matching code, manifest, migrations, and seed data together, then run `php artisan calculators:validate` before opening publication. Do not manually edit the manifest or put executable formulas in CMS records.
+
 The authorized public routes remain:
 
 - `/` — server-rendered public shell

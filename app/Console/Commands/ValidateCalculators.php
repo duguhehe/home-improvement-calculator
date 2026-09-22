@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\CmsIntegrityService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Process;
 
@@ -11,7 +12,7 @@ class ValidateCalculators extends Command
 
     protected $description = 'Validate calculator definitions, formulas, versions, fields, and golden fixtures';
 
-    public function handle(): int
+    public function handle(CmsIntegrityService $cms): int
     {
         $result = Process::path(base_path())
             ->timeout(60)
@@ -52,6 +53,16 @@ class ValidateCalculators extends Command
             $report['rules'] ?? 0,
             $report['fixtures'] ?? 0,
         ));
+
+        $cmsReport = $cms->validatePublishedCatalog();
+        if (! $cmsReport['valid']) {
+            foreach ($cmsReport['issues'] as $issue) {
+                $this->error($issue);
+            }
+
+            return self::FAILURE;
+        }
+        $this->info(sprintf('CMS catalog valid: %d published calculators.', $cmsReport['published']));
 
         return self::SUCCESS;
     }

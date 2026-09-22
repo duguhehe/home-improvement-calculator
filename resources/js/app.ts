@@ -18,25 +18,25 @@ if (document.querySelector('[data-calculator-preview]')) {
     });
 }
 
-if (document.querySelector('[data-fence-post-spacing-calculator]')) {
+if (document.querySelector('[data-calculator-key="fence_post_spacing"]')) {
     void import('./calculator/pages/fence-post-spacing.ts').then(({ mountFencePostSpacingCalculator }) => {
         mountFencePostSpacingCalculator();
     });
 }
 
-if (document.querySelector('[data-flooring-box-calculator]')) {
+if (document.querySelector('[data-calculator-key="flooring_box"]')) {
     void import('./calculator/pages/flooring-box.ts').then(({ mountFlooringBoxCalculator }) => {
         mountFlooringBoxCalculator();
     });
 }
 
-if (document.querySelector('[data-drywall-screw-calculator]')) {
+if (document.querySelector('[data-calculator-key="drywall_screw"]')) {
     void import('./calculator/pages/drywall-screw.ts').then(({ mountDrywallScrewCalculator }) => {
         mountDrywallScrewCalculator();
     });
 }
 
-if (document.querySelector('[data-paver-base-calculator]')) {
+if (document.querySelector('[data-calculator-key="paver_base"]')) {
     void import('./calculator/pages/paver-base.ts').then(({ mountPaverBaseCalculator }) => {
         mountPaverBaseCalculator();
     });

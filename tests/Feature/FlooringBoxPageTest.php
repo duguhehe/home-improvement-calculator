@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class FlooringBoxPageTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_public_calculator_route_renders_canonical_ssr_content_and_interactive_mount(): void
     {
         $response = $this->get('/flooring/flooring-box-calculator/');
@@ -17,7 +20,7 @@ class FlooringBoxPageTest extends TestCase
             ->assertSee('data-flooring-box-calculator', false)
             ->assertSee('How to use it')
             ->assertSee('coverage_package_v1')
-            ->assertSee('What this estimate assumes')
+            ->assertSee('From net area to whole boxes')
             ->assertDontSee('noindex, nofollow');
     }
 
@@ -29,8 +32,8 @@ class FlooringBoxPageTest extends TestCase
             ->assertDontSee('room=120');
     }
 
-    public function test_stage_six_admin_route_is_not_exposed(): void
+    public function test_stage_six_admin_route_requires_authentication(): void
     {
-        $this->get('/admin/calculators')->assertNotFound();
+        $this->get('/admin/calculators')->assertRedirect('/admin/login');
     }
 }

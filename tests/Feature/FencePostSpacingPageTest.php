@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class FencePostSpacingPageTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_public_calculator_route_renders_canonical_ssr_content_and_interactive_mount(): void
     {
         $response = $this->get('/fence/fence-post-spacing-calculator/');

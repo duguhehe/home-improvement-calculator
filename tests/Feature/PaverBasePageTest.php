@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PaverBasePageTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_public_calculator_route_renders_canonical_ssr_content_and_interactive_mount(): void
     {
         $response = $this->get('/pavers/paver-base-calculator/');
@@ -16,9 +19,9 @@ class PaverBasePageTest extends TestCase
             ->assertSee('<h1>Paver Base Calculator</h1>', false)
             ->assertSee('data-paver-base-calculator', false)
             ->assertSee('Material estimate — not a structural design.')
-            ->assertSee('Three volumes, three meanings')
+            ->assertSee('Each material remains independent')
             ->assertSee('layer_volume_v1')
-            ->assertSee('Belgard residential installation guidance')
+            ->assertSee('Belgard residential guidance')
             ->assertSee('The calculator never converts a Proctor or relative-compaction percentage into a volume multiplier.')
             ->assertDontSee('noindex, nofollow');
     }
@@ -31,9 +34,9 @@ class PaverBasePageTest extends TestCase
             ->assertDontSee('area=100');
     }
 
-    public function test_stage_six_admin_and_other_paver_calculator_routes_are_not_exposed(): void
+    public function test_stage_six_admin_requires_authentication_and_other_paver_routes_are_not_exposed(): void
     {
-        $this->get('/admin/calculators')->assertNotFound();
+        $this->get('/admin/calculators')->assertRedirect('/admin/login');
         $this->get('/pavers/paver-sand-calculator/')->assertNotFound();
     }
 }

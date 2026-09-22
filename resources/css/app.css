@@ -80,6 +80,7 @@ a {
 
 .wordmark {
     display: inline-flex;
+    min-height: 2.75rem;
     align-items: center;
     gap: 0.7rem;
     max-width: 16rem;
@@ -88,6 +89,13 @@ a {
     font-weight: 750;
     line-height: 1.15;
     text-decoration: none;
+}
+
+.breadcrumb a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding-inline: 0.4rem;
 }
 
 .wordmark-mark {
@@ -1538,5 +1546,206 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
+    }
+}
+
+.preview-banner {
+    padding: 0.75rem 1rem;
+    background: #fff0c2;
+    border-bottom: 1px solid #d7a72d;
+    color: #352500;
+    text-align: center;
+}
+
+.admin-body {
+    min-height: 100vh;
+    margin: 0;
+    background: #f6f7f3;
+    color: #172019;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.admin-header,
+.admin-nav,
+.admin-main {
+    width: min(100% - 2rem, 80rem);
+    margin-inline: auto;
+}
+
+.admin-header {
+    min-height: 4.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.admin-header .wordmark {
+    min-height: 44px;
+}
+
+.admin-nav {
+    display: flex;
+    gap: 0.5rem;
+    padding-block: 0.75rem;
+    overflow-x: auto;
+    border-block: 1px solid #ccd3cb;
+}
+
+.admin-nav a,
+.admin-button,
+.admin-header button,
+.admin-form button,
+.admin-actions button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #47604e;
+    border-radius: 0.4rem;
+    background: #fff;
+    color: #17351f;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.admin-main {
+    padding-block: 2rem 4rem;
+}
+.admin-card {
+    max-width: 36rem;
+    padding: 1.5rem;
+    background: #fff;
+    border: 1px solid #d7ddd5;
+    border-radius: 0.6rem;
+}
+.admin-login {
+    margin: 3rem auto;
+}
+.admin-form {
+    display: grid;
+    gap: 0.65rem;
+}
+.admin-form label {
+    font-weight: 700;
+}
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.65rem;
+    border: 1px solid #7a877d;
+    border-radius: 0.35rem;
+    background: #fff;
+}
+.admin-form textarea {
+    min-height: 7rem;
+    font: inherit;
+}
+.admin-form-wide {
+    max-width: 55rem;
+}
+.admin-heading,
+.admin-actions,
+.admin-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.admin-actions {
+    justify-content: flex-start;
+    margin-top: 1.5rem;
+}
+.admin-confirm {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-weight: 700;
+}
+.admin-confirm input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: #17351f;
+}
+.admin-summary article {
+    min-width: 12rem;
+    padding: 1rem;
+    background: #fff;
+    border: 1px solid #d7ddd5;
+}
+.admin-summary strong,
+.admin-summary span {
+    display: block;
+}
+.admin-table-wrap {
+    overflow-x: auto;
+}
+.admin-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+.admin-table-wrap th,
+.admin-table-wrap td {
+    padding: 0.75rem;
+    border: 1px solid #d7ddd5;
+    text-align: left;
+    vertical-align: top;
+}
+
+.admin-table-wrap a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+.admin-errors,
+.admin-status {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid #a33;
+    background: #fff2f0;
+}
+.admin-status {
+    border-color: #357245;
+    background: #effaf2;
+}
+.field-error {
+    margin-top: 0;
+    color: #8a1f18;
+}
+.admin-danger {
+    border-color: #922 !important;
+    color: #721c17 !important;
+}
+.admin-details {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+}
+.admin-details dt {
+    font-weight: 700;
+}
+.admin-details dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.admin-main pre {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 1rem;
+    background: #fff;
+    border: 1px solid #d7ddd5;
+}
+
+@media (min-width: 48rem) {
+    .admin-header,
+    .admin-nav,
+    .admin-main {
+        width: min(100% - 3rem, 80rem);
     }
 }

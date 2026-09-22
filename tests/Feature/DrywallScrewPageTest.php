@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class DrywallScrewPageTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_public_route_renders_canonical_ssr_guidance_and_interactive_mount(): void
     {
         $response = $this->get('/drywall/drywall-screw-calculator/');
@@ -15,12 +18,12 @@ class DrywallScrewPageTest extends TestCase
             ->assertSee('<link rel="canonical" href="'.route('calculators.drywall-screw').'/">', false)
             ->assertSee('<h1>Drywall Screw Calculator</h1>', false)
             ->assertSee('data-drywall-screw-calculator', false)
-            ->assertSee('Estimate only.')
+            ->assertSee('Estimate only')
             ->assertSee('fastener_grid_v1')
             ->assertSee('J371/rev. 9-15')
-            ->assertSee('separate joint-side fastening rows')
-            ->assertSee('sharing a framing member does not make the two panel-edge rows the same fasteners')
-            ->assertSee('Verify the current panel and fastener instructions')
+            ->assertSee('Separate joint-side fastening rows')
+            ->assertSee('Adjacent panels retain separate edge-fastener rows even on a shared framing member.')
+            ->assertSee('Verify current manufacturer instructions')
             ->assertDontSee('universal code compliant')
             ->assertDontSee('noindex, nofollow');
     }
@@ -33,8 +36,8 @@ class DrywallScrewPageTest extends TestCase
             ->assertDontSee('area=100');
     }
 
-    public function test_stage_six_admin_route_is_not_exposed(): void
+    public function test_stage_six_admin_route_requires_authentication(): void
     {
-        $this->get('/admin/calculators')->assertNotFound();
+        $this->get('/admin/calculators')->assertRedirect('/admin/login');
     }
 }
