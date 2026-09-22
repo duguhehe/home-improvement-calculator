@@ -82,7 +82,7 @@ class CalculatorManifestService
     public function formula(string $key, string $version): ?array
     {
         foreach ($this->load()['formulas'] ?? [] as $formula) {
-            if (($formula['key'] ?? null) === $key && ($formula['version'] ?? null) === $version) {
+            if (($formula['identifier'] ?? null) === $key && ($formula['version'] ?? null) === $version) {
                 return $formula;
             }
         }

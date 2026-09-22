@@ -1,12 +1,12 @@
 {
-    "schemaVersion": "1.1.0",
+    "schemaVersion": "1.2.0",
     "definitions": [
         {
             "key": "drywall_screw",
             "version": "1.0.0",
             "route": "/drywall/drywall-screw-calculator/",
             "visibility": "public",
-            "formula": { "key": "fastener_grid_v1", "version": "1.0.0" },
+            "formula": { "identifier": "fastener_grid_v1", "version": "1.0.0" },
             "requiredRules": [
                 { "key": "usg_j371_wall_single_layer", "version": "1.0.0", "sourceId": "usg_j371_rev_9_15" },
                 { "key": "usg_j371_ceiling_single_layer", "version": "1.0.0", "sourceId": "usg_j371_rev_9_15" }
@@ -17,7 +17,7 @@
             "version": "1.0.0",
             "route": "/fence/fence-post-spacing-calculator/",
             "visibility": "public",
-            "formula": { "key": "linear_equal_spacing_v1", "version": "1.0.0" },
+            "formula": { "identifier": "linear_equal_spacing_v1", "version": "1.0.0" },
             "requiredRules": []
         },
         {
@@ -25,7 +25,7 @@
             "version": "1.0.0",
             "route": "/flooring/flooring-box-calculator/",
             "visibility": "public",
-            "formula": { "key": "coverage_package_v1", "version": "1.0.0" },
+            "formula": { "identifier": "coverage_package_v1", "version": "1.0.0" },
             "requiredRules": []
         },
         {
@@ -33,7 +33,7 @@
             "version": "1.0.0",
             "route": "/pavers/paver-base-calculator/",
             "visibility": "public",
-            "formula": { "key": "layer_volume_v1", "version": "1.0.0" },
+            "formula": { "identifier": "layer_volume_v1", "version": "1.0.0" },
             "requiredRules": [
                 {
                     "key": "belgard_pedestrian_base_4_6in_reference",
@@ -52,33 +52,33 @@
             "version": "1.0.0",
             "route": "/__dev/calculator-preview",
             "visibility": "development",
-            "formula": { "key": "stage1_dummy_passthrough", "version": "1.0.0" },
+            "formula": { "identifier": "stage1_dummy_passthrough", "version": "1.0.0" },
             "requiredRules": []
         }
     ],
     "formulas": [
         {
-            "key": "coverage_package_v1",
+            "identifier": "coverage_package_v1",
             "version": "1.0.0",
             "sourceFile": "resources/js/calculator/formulas/coverage-package-v1.ts"
         },
         {
-            "key": "fastener_grid_v1",
+            "identifier": "fastener_grid_v1",
             "version": "1.0.0",
             "sourceFile": "resources/js/calculator/formulas/fastener-grid-v1.ts"
         },
         {
-            "key": "layer_volume_v1",
+            "identifier": "layer_volume_v1",
             "version": "1.0.0",
             "sourceFile": "resources/js/calculator/formulas/layer-volume-v1.ts"
         },
         {
-            "key": "linear_equal_spacing_v1",
+            "identifier": "linear_equal_spacing_v1",
             "version": "1.0.0",
             "sourceFile": "resources/js/calculator/formulas/linear-equal-spacing-v1.ts"
         },
         {
-            "key": "stage1_dummy_passthrough",
+            "identifier": "stage1_dummy_passthrough",
             "version": "1.0.0",
             "sourceFile": "resources/js/calculator/formulas/stage1-dummy.ts"
         }
@@ -333,7 +333,7 @@
         },
         {
             "path": "resources/js/calculator/manifest.ts",
-            "sha256": "554917d95bda94337a91e6835259f49e294db9a8d806a166a430a3974a21dc7e"
+            "sha256": "19ca66c08d0f33215f6aaeec33f45bf13bc4ecd4536ea66f9251f1bfd6766e85"
         },
         {
             "path": "resources/js/calculator/pages/drywall-screw.ts",
@@ -424,5 +424,5 @@
             "sha256": "8f2926159edf0eb44acc2f6cf4379f78dba4aca4bbc0b50be14d87bd5625d244"
         }
     ],
-    "digest": "bb1c667f32f64ae9030401afcab00c24463f2a2956625aa96fc151d07f5b694b"
+    "digest": "7dd72a90ac173eaeca188ccad562b062405779bf42ed50749248359b01a99101"
 }

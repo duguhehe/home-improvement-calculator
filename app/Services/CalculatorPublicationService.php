@@ -29,7 +29,7 @@ class CalculatorPublicationService
             $errors[] = 'The referenced calculator definition is missing from the code-owned manifest.';
         } else {
             $formula = $definition['formula'] ?? [];
-            if (($formula['key'] ?? null) !== $calculator->formula_key || ($formula['version'] ?? null) !== $calculator->formula_version) {
+            if (($formula['identifier'] ?? null) !== $calculator->formula_key || ($formula['version'] ?? null) !== $calculator->formula_version) {
                 $errors[] = 'The calculator formula key/version does not match its definition.';
             }
             if (($definition['route'] ?? null) !== $calculator->path) {

@@ -6,7 +6,7 @@ import { CALCULATOR_DEFINITIONS, FORMULA_PLUGINS } from './catalog.ts';
 import { DRYWALL_FASTENING_RULE_SEEDS, validateDrywallFasteningRule } from './rules/drywall-fastening.ts';
 import { PAVER_LAYER_RULE_SEEDS, validatePaverLayerRule } from './rules/paver-layers.ts';
 
-export const CALCULATOR_MANIFEST_SCHEMA_VERSION = '1.1.0';
+export const CALCULATOR_MANIFEST_SCHEMA_VERSION = '1.2.0';
 
 type ManifestRule = Readonly<{
     key: string;
@@ -72,7 +72,7 @@ export function buildCalculatorManifest() {
             version: definition.version,
             route: definition.route,
             visibility: definition.visibility,
-            formula: definition.formula,
+            formula: { identifier: definition.formula.key, version: definition.formula.version },
             requiredRules: definition.rules
                 .filter((reference) =>
                     rules.some((rule) => rule.key === reference.key && rule.version === reference.version),
@@ -84,10 +84,12 @@ export function buildCalculatorManifest() {
                 })),
         })).sort((left, right) => left.key.localeCompare(right.key)),
         formulas: FORMULA_PLUGINS.map((formula) => ({
-            key: formula.key,
+            identifier: formula.key,
             version: formula.version,
             sourceFile: formula.sourceFile,
-        })).sort((left, right) => `${left.key}@${left.version}`.localeCompare(`${right.key}@${right.version}`)),
+        })).sort((left, right) =>
+            `${left.identifier}@${left.version}`.localeCompare(`${right.identifier}@${right.version}`),
+        ),
         rules,
         sourceFiles: sourceFiles(),
     };

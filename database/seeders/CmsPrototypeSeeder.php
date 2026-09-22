@@ -45,7 +45,7 @@ class CmsPrototypeSeeder extends Seeder
                 'short_description' => $record['short_description'],
                 'definition_key' => $definition['key'],
                 'definition_version' => $definition['version'],
-                'formula_key' => $definition['formula']['key'],
+                'formula_key' => $definition['formula']['identifier'],
                 'formula_version' => $definition['formula']['version'],
                 'default_unit_system' => 'imperial',
                 'supported_unit_systems' => ['imperial', 'metric'],
