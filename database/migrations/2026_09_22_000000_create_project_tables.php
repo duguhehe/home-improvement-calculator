@@ -71,7 +71,7 @@ return new class extends Migration
             $table->json('line_json');
             $table->json('source_snapshot_ids_json');
             $table->unsignedInteger('position');
-            $table->index(['project_shopping_snapshot_id', 'position']);
+            $table->index(['project_shopping_snapshot_id', 'position'], 'project_shopping_lines_snapshot_position_idx');
         });
 
         Schema::create('project_shares', function (Blueprint $table): void {
