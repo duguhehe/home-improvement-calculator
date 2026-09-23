@@ -23,7 +23,7 @@ export const STAGE8_BINDINGS_BY_FAMILY: Readonly<
 };
 
 for (const spec of STAGE8_CALCULATOR_SPECS) {
-    (STAGE8_BINDINGS_BY_FAMILY[spec.family] as Record<string, FormulaBindingContract>)[spec.calculatorKey] = {
+    (STAGE8_BINDINGS_BY_FAMILY[spec.family] as Record<string, FormulaBindingContract>)[spec.calculator] = {
         inputKeys: spec.fields.map((field) => field.key),
         outputMetricKeys: spec.requiredMetrics,
         optionalOutputMetricKeys: spec.optionalMetrics,

@@ -637,7 +637,7 @@
         },
         {
             "path": "resources/js/calculator/definitions/stage-8-launch.ts",
-            "sha256": "2aa09c083226fc2690bb6d844a15ba6d72fdaec04ca5f7b3e7b7cf2b9425c067"
+            "sha256": "20772f655d819db44c9d936d20daaf632a6cb5e6688cd511a373bbc11a1ea9c6"
         },
         {
             "path": "resources/js/calculator/definitions/stage1-dummy.ts",
@@ -685,7 +685,7 @@
         },
         {
             "path": "resources/js/calculator/formulas/stage-8-bindings.ts",
-            "sha256": "6b4c59a1dc8275540ef0fe0d12cfacc68483487a1e333e1aa21f4dee62aa4a28"
+            "sha256": "a2e0ef4e23b4b35fe2a0526a34b1160ac5a5c256df5034a2b6cbae7df5549dfb"
         },
         {
             "path": "resources/js/calculator/formulas/stage1-dummy.ts",
@@ -792,5 +792,5 @@
             "sha256": "8f2926159edf0eb44acc2f6cf4379f78dba4aca4bbc0b50be14d87bd5625d244"
         }
     ],
-    "digest": "91e9495471808264b3f2dc48b5a78b6317827e7fda196831e89c54783aab320f"
+    "digest": "c9a55588b5b05e5f5393fd06df5706258f41d5afe14ec6d5895f323def286b0c"
 }
