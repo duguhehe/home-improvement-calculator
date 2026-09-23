@@ -108,7 +108,7 @@ class StageEightCalculatorCatalogTest extends TestCase
 
     public function test_stage_eight_source_version_conflict_fails_closed(): void
     {
-        Source::query()->where('key', 'fhwa_gravel_2015')->update(['version' => 'tampered']);
+        Source::query()->where('publisher', 'Federal Highway Administration')->sole()->update(['version' => 'tampered']);
         $this->expectException(\LogicException::class);
         $this->seed(StageEightCalculatorSeeder::class);
     }

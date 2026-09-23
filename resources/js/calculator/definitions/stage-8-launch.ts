@@ -143,7 +143,7 @@ const select = (key: string, label: string, options: readonly { value: string; l
 });
 
 type Spec = Readonly<{
-    key: Stage8CalculatorKey;
+    calculatorKey: Stage8CalculatorKey;
     title: string;
     description: string;
     route: string;
@@ -159,7 +159,7 @@ const coverageMetrics = ['net_area', 'allowance_quantity', 'required_quantity'] 
 
 export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
     {
-        key: 'fence_post_concrete',
+        calculatorKey: 'fence_post_concrete',
         title: 'Fence Post Concrete Calculator',
         description: 'Estimate concrete volume after post displacement, allowance, packages, and optional cost.',
         route: '/fence/fence-post-concrete-calculator/',
@@ -197,7 +197,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'fence_picket_spacing',
+        calculatorKey: 'fence_picket_spacing',
         title: 'Fence Picket Spacing Calculator',
         description: 'Fit whole pickets with equal gaps that do not exceed the selected maximum.',
         route: '/fence/fence-picket-spacing-calculator/',
@@ -221,7 +221,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'privacy_fence',
+        calculatorKey: 'privacy_fence',
         title: 'Privacy Fence Calculator',
         description: 'Estimate posts, infill, rails, and concrete as separate material lines.',
         route: '/fence/privacy-fence-calculator/',
@@ -254,7 +254,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'deck_screw',
+        calculatorKey: 'deck_screw',
         title: 'Deck Screw Calculator',
         description: 'Estimate deck-board and joist crossings using project-specific fastening inputs.',
         route: '/deck/deck-screw-calculator/',
@@ -294,7 +294,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'deck_joist',
+        calculatorKey: 'deck_joist',
         title: 'Deck Joist Calculator',
         description: 'Plan joist count, equalized spacing, and linear material from approved project inputs.',
         route: '/deck/deck-joist-calculator/',
@@ -324,7 +324,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'deck_footing',
+        calculatorKey: 'deck_footing',
         title: 'Deck Footing Calculator',
         description: 'Count a footing grid from user-approved row and column spacing.',
         route: '/deck/deck-footing-calculator/',
@@ -361,7 +361,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'drywall_mud',
+        calculatorKey: 'drywall_mud',
         title: 'Drywall Mud Calculator',
         description: 'Estimate joint-compound containers from net area and explicit product coverage.',
         route: '/drywall/drywall-mud-calculator/',
@@ -382,7 +382,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'drywall_tape',
+        calculatorKey: 'drywall_tape',
         title: 'Drywall Tape Calculator',
         description: 'Estimate tape length and optional rolls from measured joints.',
         route: '/drywall/drywall-tape-calculator/',
@@ -405,7 +405,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'ceiling_drywall',
+        calculatorKey: 'ceiling_drywall',
         title: 'Ceiling Drywall Calculator',
         description: 'Estimate ceiling sheets and optional packages from net area and sheet size.',
         route: '/drywall/ceiling-drywall-calculator/',
@@ -431,7 +431,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'flooring_waste',
+        calculatorKey: 'flooring_waste',
         title: 'Flooring Waste Calculator',
         description: 'Separate net installed area, explicit waste, and purchase quantity.',
         route: '/flooring/flooring-waste-calculator/',
@@ -451,7 +451,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'underlayment',
+        calculatorKey: 'underlayment',
         title: 'Underlayment Calculator',
         description: 'Estimate underlayment coverage and whole product packages.',
         route: '/flooring/underlayment-calculator/',
@@ -471,7 +471,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'tile_grout',
+        calculatorKey: 'tile_grout',
         title: 'Tile Grout Calculator',
         description: 'Estimate theoretical joint volume from tile and joint geometry.',
         route: '/tile/tile-grout-calculator/',
@@ -498,7 +498,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'tile_box',
+        calculatorKey: 'tile_box',
         title: 'Tile Box Calculator',
         description: 'Estimate net tile area, waste, whole boxes, surplus, and optional cost.',
         route: '/tile/tile-box-calculator/',
@@ -518,7 +518,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'paver_sand',
+        calculatorKey: 'paver_sand',
         title: 'Paver Sand Calculator',
         description: 'Estimate bedding-sand compacted, loose, waste, and purchase volume.',
         route: '/pavers/paver-sand-calculator/',
@@ -552,7 +552,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'insulation_bags',
+        calculatorKey: 'insulation_bags',
         title: 'Insulation Bags Calculator',
         description: 'Estimate bags from product coverage at the selected R-value and thickness.',
         route: '/insulation/insulation-bags-calculator/',
@@ -584,7 +584,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
         ],
     },
     {
-        key: 'gravel_driveway',
+        calculatorKey: 'gravel_driveway',
         title: 'Gravel Driveway Calculator',
         description: 'Estimate compacted, loose, waste, and purchase gravel quantities.',
         route: '/driveway/gravel-driveway-calculator/',
@@ -620,7 +620,7 @@ export const STAGE8_CALCULATOR_SPECS: readonly Spec[] = [
 ] as const;
 
 export const STAGE8_CALCULATOR_DEFINITIONS: readonly CalculatorDefinition[] = STAGE8_CALCULATOR_SPECS.map((spec) => ({
-    key: spec.key,
+    key: spec.calculatorKey,
     version: '1.0.0',
     title: spec.title,
     description: spec.description,
@@ -643,5 +643,5 @@ export const STAGE8_CALCULATOR_DEFINITIONS: readonly CalculatorDefinition[] = ST
 }));
 
 export function stage8Spec(key: string): Spec | undefined {
-    return STAGE8_CALCULATOR_SPECS.find((spec) => spec.key === key);
+    return STAGE8_CALCULATOR_SPECS.find((spec) => spec.calculatorKey === key);
 }
