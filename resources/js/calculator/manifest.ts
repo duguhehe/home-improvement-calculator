@@ -6,7 +6,7 @@ import { CALCULATOR_DEFINITIONS, FORMULA_PLUGINS } from './catalog.ts';
 import { DRYWALL_FASTENING_RULE_SEEDS, validateDrywallFasteningRule } from './rules/drywall-fastening.ts';
 import { PAVER_LAYER_RULE_SEEDS, validatePaverLayerRule } from './rules/paver-layers.ts';
 
-export const CALCULATOR_MANIFEST_SCHEMA_VERSION = '1.3.0';
+export const CALCULATOR_MANIFEST_SCHEMA_VERSION = '1.4.0';
 
 type ManifestRule = Readonly<{
     key: string;

@@ -11,6 +11,7 @@ import { COVERAGE_PACKAGE_FORMULA_ID, FLOORING_BOX_METRICS } from '../flooring-b
 import { calculateMultiArea, type Rectangle } from '../geometry.ts';
 import type { FormulaExecutionContext, FormulaPlugin } from '../plugin.ts';
 import { calculateCostLine, optimizePackages, parseMoneyToMinorUnits } from '../purchasing.ts';
+import { calculateStage8Binding, STAGE8_BINDINGS_BY_FAMILY } from './stage-8-bindings.ts';
 
 const FORMULA_VERSION = '1.0.0';
 
@@ -66,6 +67,8 @@ function failure(
 }
 
 function calculate(input: NormalizedInput, context: FormulaExecutionContext): CalculationResult {
+    if (context.calculatorKey !== 'flooring_box')
+        return calculateStage8Binding(input, context, COVERAGE_PACKAGE_FORMULA_ID);
     const includedAreas = parseRectangles(input.included_areas);
     const excludedAreas = parseRectangles(input.excluded_areas);
     const wastePercentage = finiteNumber(input.waste_percentage);
@@ -275,5 +278,6 @@ export const COVERAGE_PACKAGE_FORMULA: FormulaPlugin = {
         FLOORING_BOX_METRICS.expectedSurplus,
     ],
     optionalOutputMetricKeys: [FLOORING_BOX_METRICS.totalCost],
+    bindings: STAGE8_BINDINGS_BY_FAMILY.coverage_package_v1,
     calculate,
 };

@@ -1,6 +1,6 @@
 import type { CalculationResult, UnitSystem, VersionRef } from './contracts.ts';
 import type { CalculatorDefinition } from './definition.ts';
-import type { FormulaPlugin } from './plugin.ts';
+import { formulaContractFor, type FormulaPlugin } from './plugin.ts';
 import type { CalculatorResultViewModel } from './result-view-model.ts';
 import { renderCalculationResult } from './result-view-model.ts';
 import type { DefinitionRegistry, FormulaRegistry } from './registry.ts';
@@ -57,12 +57,13 @@ function assertFormulaResult(definition: CalculatorDefinition, plugin: FormulaPl
         throw new FormulaContractError('Formula result metric keys must be unique.');
     }
     if (result.ok) {
-        const requiredMetrics = new Set(plugin.outputMetricKeys);
-        const allowedMetrics = new Set([...plugin.outputMetricKeys, ...(plugin.optionalOutputMetricKeys ?? [])]);
+        const contract = formulaContractFor(plugin, definition.key);
+        const requiredMetrics = new Set(contract.outputMetricKeys);
+        const allowedMetrics = new Set([...contract.outputMetricKeys, ...(contract.optionalOutputMetricKeys ?? [])]);
         if (
-            plugin.outputMetricKeys.some((key) => !metricKeys.includes(key)) ||
+            contract.outputMetricKeys.some((key) => !metricKeys.includes(key)) ||
             metricKeys.some((key) => !allowedMetrics.has(key)) ||
-            requiredMetrics.size !== plugin.outputMetricKeys.length
+            requiredMetrics.size !== contract.outputMetricKeys.length
         ) {
             throw new FormulaContractError('Formula result metrics do not match the registered output contract.');
         }

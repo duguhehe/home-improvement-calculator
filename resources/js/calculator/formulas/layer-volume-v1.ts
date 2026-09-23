@@ -14,6 +14,7 @@ import type {
 import { calculateMultiArea, type Rectangle } from '../geometry.ts';
 import { LAYER_VOLUME_FORMULA_ID, PAVER_BASE_METRICS, PAVER_BASE_VISUALIZATION_ID } from '../paver-base-identifiers.ts';
 import type { FormulaExecutionContext, FormulaPlugin } from '../plugin.ts';
+import { calculateStage8Binding, STAGE8_BINDINGS_BY_FAMILY } from './stage-8-bindings.ts';
 import { calculateCostLine, optimizePackages, parseMoneyToMinorUnits } from '../purchasing.ts';
 import {
     BELGARD_BASE_REFERENCE_REF,
@@ -521,6 +522,7 @@ function layerMetricSet(computation: LayerComputation): readonly ResultMetric[] 
 }
 
 function calculate(input: NormalizedInput, context: FormulaExecutionContext): CalculationResult {
+    if (context.calculatorKey !== 'paver_base') return calculateStage8Binding(input, context, LAYER_VOLUME_FORMULA_ID);
     const projectType = stringValue(input.project_type) as PaverApplicationType | undefined;
     const includedAreas = parseRectangles(input.included_areas);
     const excludedAreas = parseRectangles(input.excluded_areas);
@@ -826,5 +828,6 @@ export const LAYER_VOLUME_FORMULA: FormulaPlugin = {
     inputKeys: ['project_type', 'included_areas', 'excluded_areas', 'layers'],
     outputMetricKeys: requiredMetrics,
     optionalOutputMetricKeys: layerMetricKeys,
+    bindings: STAGE8_BINDINGS_BY_FAMILY.layer_volume_v1,
     calculate,
 };

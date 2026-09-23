@@ -18,7 +18,7 @@ import {
 } from '../../resources/js/project/shopping.ts';
 import { FLOORING_BOX_GOLDEN_FIXTURES } from '../fixtures/golden/flooring-box.ts';
 
-const manifest = { schemaVersion: '1.3.0', digest: 'a'.repeat(64) };
+const manifest = { schemaVersion: '1.4.0', digest: 'a'.repeat(64) };
 const imperial = FLOORING_BOX_GOLDEN_FIXTURES[0]!;
 const metric = FLOORING_BOX_GOLDEN_FIXTURES[1]!;
 

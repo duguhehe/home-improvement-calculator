@@ -1,6 +1,100 @@
 {
-    "schemaVersion": "1.3.0",
+    "schemaVersion": "1.4.0",
     "definitions": [
+        {
+            "key": "ceiling_drywall",
+            "version": "1.0.0",
+            "route": "/drywall/ceiling-drywall-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "allowance_percentage",
+                "currency",
+                "excluded_area",
+                "gross_area",
+                "package_capacity",
+                "package_price",
+                "sheet_length",
+                "sheet_width"
+            ],
+            "formula": { "identifier": "coverage_package_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "deck_footing",
+            "version": "1.0.0",
+            "route": "/deck/deck-footing-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "column_spacing",
+                "currency",
+                "package_capacity",
+                "package_price",
+                "row_spacing",
+                "surface_length",
+                "surface_width"
+            ],
+            "formula": { "identifier": "linear_equal_spacing_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "deck_joist",
+            "version": "1.0.0",
+            "route": "/deck/deck-joist-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "currency",
+                "maximum_spacing",
+                "member_length",
+                "package_capacity",
+                "package_price",
+                "run_length",
+                "waste_percentage"
+            ],
+            "formula": { "identifier": "linear_equal_spacing_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "deck_screw",
+            "version": "1.0.0",
+            "route": "/deck/deck-screw-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "allowance_percentage",
+                "currency",
+                "fasteners_per_crossing",
+                "member_gap",
+                "member_width",
+                "package_capacity",
+                "package_price",
+                "support_spacing",
+                "surface_length",
+                "surface_width"
+            ],
+            "formula": { "identifier": "fastener_grid_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "drywall_mud",
+            "version": "1.0.0",
+            "route": "/drywall/drywall-mud-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "allowance_percentage",
+                "application_factor",
+                "currency",
+                "excluded_area",
+                "gross_area",
+                "package_capacity",
+                "package_price"
+            ],
+            "formula": { "identifier": "coverage_package_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
         {
             "key": "drywall_screw",
             "version": "1.0.0",
@@ -49,6 +143,52 @@
             ]
         },
         {
+            "key": "drywall_tape",
+            "version": "1.0.0",
+            "route": "/drywall/drywall-tape-calculator/",
+            "visibility": "public",
+            "inputFields": ["allowance_percentage", "currency", "package_capacity", "package_price", "required_length"],
+            "formula": { "identifier": "coverage_package_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "fence_picket_spacing",
+            "version": "1.0.0",
+            "route": "/fence/fence-picket-spacing-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "currency",
+                "maximum_gap",
+                "member_width",
+                "package_capacity",
+                "package_price",
+                "run_length"
+            ],
+            "formula": { "identifier": "linear_equal_spacing_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "fence_post_concrete",
+            "version": "1.0.0",
+            "route": "/fence/fence-post-concrete-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "currency",
+                "hole_count",
+                "hole_depth",
+                "hole_diameter",
+                "package_capacity",
+                "package_price",
+                "post_diameter",
+                "waste_percentage"
+            ],
+            "formula": { "identifier": "layer_volume_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
             "key": "fence_post_spacing",
             "version": "1.0.0",
             "route": "/fence/fence-post-spacing-calculator/",
@@ -70,6 +210,62 @@
                 "included_areas",
                 "price_per_box",
                 "waste_percentage"
+            ],
+            "formula": { "identifier": "coverage_package_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "flooring_waste",
+            "version": "1.0.0",
+            "route": "/flooring/flooring-waste-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "allowance_percentage",
+                "currency",
+                "excluded_area",
+                "gross_area",
+                "package_capacity",
+                "package_price"
+            ],
+            "formula": { "identifier": "coverage_package_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "gravel_driveway",
+            "version": "1.0.0",
+            "route": "/driveway/gravel-driveway-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "bulk_density",
+                "currency",
+                "excluded_area",
+                "gross_area",
+                "layer_depth",
+                "loose_multiplier",
+                "package_capacity",
+                "package_price",
+                "waste_percentage"
+            ],
+            "formula": { "identifier": "layer_volume_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "insulation_bags",
+            "version": "1.0.0",
+            "route": "/insulation/insulation-bags-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "allowance_percentage",
+                "currency",
+                "excluded_area",
+                "gross_area",
+                "minimum_thickness",
+                "package_capacity",
+                "package_price",
+                "target_r_value"
             ],
             "formula": { "identifier": "coverage_package_v1", "version": "1.0.0" },
             "declaredRules": [],
@@ -110,12 +306,108 @@
             ]
         },
         {
+            "key": "paver_sand",
+            "version": "1.0.0",
+            "route": "/pavers/paver-sand-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "bulk_density",
+                "currency",
+                "excluded_area",
+                "gross_area",
+                "layer_depth",
+                "loose_multiplier",
+                "package_capacity",
+                "package_price",
+                "waste_percentage"
+            ],
+            "formula": { "identifier": "layer_volume_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "privacy_fence",
+            "version": "1.0.0",
+            "route": "/fence/privacy-fence-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "concrete_per_post",
+                "currency",
+                "fence_height",
+                "infill_mode",
+                "maximum_spacing",
+                "member_gap",
+                "member_width",
+                "package_capacity",
+                "package_price",
+                "rails_per_bay",
+                "run_length"
+            ],
+            "formula": { "identifier": "linear_equal_spacing_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
             "key": "stage1_dummy_preview",
             "version": "1.0.0",
             "route": "/__dev/calculator-preview",
             "visibility": "development",
             "inputFields": ["project_length"],
             "formula": { "identifier": "stage1_dummy_passthrough", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "tile_box",
+            "version": "1.0.0",
+            "route": "/tile/tile-box-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "allowance_percentage",
+                "currency",
+                "excluded_area",
+                "gross_area",
+                "package_capacity",
+                "package_price"
+            ],
+            "formula": { "identifier": "coverage_package_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "tile_grout",
+            "version": "1.0.0",
+            "route": "/tile/tile-grout-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "currency",
+                "gross_area",
+                "joint_depth",
+                "joint_width",
+                "package_capacity",
+                "package_price",
+                "tile_length",
+                "tile_width",
+                "waste_percentage"
+            ],
+            "formula": { "identifier": "layer_volume_v1", "version": "1.0.0" },
+            "declaredRules": [],
+            "requiredRules": []
+        },
+        {
+            "key": "underlayment",
+            "version": "1.0.0",
+            "route": "/flooring/underlayment-calculator/",
+            "visibility": "public",
+            "inputFields": [
+                "allowance_percentage",
+                "currency",
+                "excluded_area",
+                "gross_area",
+                "package_capacity",
+                "package_price"
+            ],
+            "formula": { "identifier": "coverage_package_v1", "version": "1.0.0" },
             "declaredRules": [],
             "requiredRules": []
         }
@@ -309,11 +601,11 @@
         },
         {
             "path": "resources/js/calculator/catalog-validator.ts",
-            "sha256": "e247af5ca5206ea8039906a925988401a2d0003453f08e1f6a4dc3dba653e7ca"
+            "sha256": "bea8252e950404b064c03eaf23017b381728ae849b42f8dbc81c257ea8f20083"
         },
         {
             "path": "resources/js/calculator/catalog.ts",
-            "sha256": "3681e2d43cf59489bea87f046a1c5cfcf769c3ab5977f2db45747197047efba8"
+            "sha256": "f93a5bb2c1f144af9e8219307e5b84da64b59b943dfbcd3ea479fee5bdfd8ba1"
         },
         {
             "path": "resources/js/calculator/contracts.ts",
@@ -344,6 +636,10 @@
             "sha256": "f4e5ba83bb6ddb1476883266a57fb6e58a772baf13a122678b3d720aa3fad0d5"
         },
         {
+            "path": "resources/js/calculator/definitions/stage-8-launch.ts",
+            "sha256": "89f684b09932d6b7ac9c85e334f8cd7fb837d61f8430e5fae40558e7fb1a40fa"
+        },
+        {
             "path": "resources/js/calculator/definitions/stage1-dummy.ts",
             "sha256": "9b799af48c6451265574aa285fc549ea0ab3217882c2d085aa55ab7b78b72bf6"
         },
@@ -353,7 +649,7 @@
         },
         {
             "path": "resources/js/calculator/engine.ts",
-            "sha256": "64b869bdf2ea4d291a5e9bbaf885c0b319b00727214e84d4abcd0c2e5590a0a0"
+            "sha256": "b1846f656034475745bf2d9e3b3be888118366e9acc5ba81e660290506edb5f6"
         },
         {
             "path": "resources/js/calculator/fastener-grid.ts",
@@ -373,19 +669,23 @@
         },
         {
             "path": "resources/js/calculator/formulas/coverage-package-v1.ts",
-            "sha256": "f0e8db8f80f7b34c2d99bae3766713f32737720fe4d69db6c1ac3d4afc4d9e4d"
+            "sha256": "96ce1cd01fec420bea6cd5fdcdc28d1148a56c9660a5d5d3acf53134c9dc5497"
         },
         {
             "path": "resources/js/calculator/formulas/fastener-grid-v1.ts",
-            "sha256": "212206ad544fb43e50b05ee0cb257595961eb21a67861958aeefd6d6deb05d87"
+            "sha256": "de72c73748730d585a4b0c1716dd4f71cf6a34ed78ca0ab389ed520eebb5e6b1"
         },
         {
             "path": "resources/js/calculator/formulas/layer-volume-v1.ts",
-            "sha256": "ad0648cbae3a6cfde92b04d43bac76a2b3ba9e87b435b4d6e280225f5431a840"
+            "sha256": "db182668d40410bfc7a6b0738892efd36d4b7ee72e671ea2ba345f0cecaf7d20"
         },
         {
             "path": "resources/js/calculator/formulas/linear-equal-spacing-v1.ts",
-            "sha256": "be09630d52012473250f8b1a13b029211f3b35b1eeb0c4f472fca7bd60cabf36"
+            "sha256": "6d64b4026cd5f3eb143c282a5c44a862dee148f00521dcd25759999f4d2fdc9e"
+        },
+        {
+            "path": "resources/js/calculator/formulas/stage-8-bindings.ts",
+            "sha256": "088cf6b795d742d56a2c15747028d0024241872d3e7a1335c186e39615ed9699"
         },
         {
             "path": "resources/js/calculator/formulas/stage1-dummy.ts",
@@ -397,7 +697,7 @@
         },
         {
             "path": "resources/js/calculator/manifest.ts",
-            "sha256": "b327024460369b56ca56532359fa968253d2a559afe8fcc933520342a94ad644"
+            "sha256": "c6480d2970d132dd99b14f397e6e47d038368514ec573f93a1e50000f7cb51cc"
         },
         {
             "path": "resources/js/calculator/pages/drywall-screw.ts",
@@ -416,12 +716,16 @@
             "sha256": "b100b42c0d70c93130b39b8ee0c7a77160f6143999498cb40ab8511b37792238"
         },
         {
+            "path": "resources/js/calculator/pages/stage-8-generic.ts",
+            "sha256": "c5d3578cd1ab26391e83c8ca551d1161a46efaec5e28ac87e79d7314d7b1f330"
+        },
+        {
             "path": "resources/js/calculator/paver-base-identifiers.ts",
             "sha256": "cf9fd2d22cbe58dc5a495d512c5bf4f1d33105c6368f0b929deca5d40633b84e"
         },
         {
             "path": "resources/js/calculator/plugin.ts",
-            "sha256": "bf9e324227ed5fc0a59a8f959622678bf8f619e5634da4b0d92036590b7aeaa9"
+            "sha256": "7b5a7f2bd83f963823c0a48e8a3dbf99c4560f7caf35a8dc960942d662f9de62"
         },
         {
             "path": "resources/js/calculator/precision.ts",
@@ -488,5 +792,5 @@
             "sha256": "8f2926159edf0eb44acc2f6cf4379f78dba4aca4bbc0b50be14d87bd5625d244"
         }
     ],
-    "digest": "a10eeb0767e0f993adccd4d4a45514e663382e9219648bd8536ba7e0700bad64"
+    "digest": "d7fb67501443c8ba4f0eb583e535ed843e9202d2e1fb3599409a46d684816ff9"
 }

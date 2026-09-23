@@ -20,11 +20,11 @@ class CmsSchemaTest extends TestCase
             $this->assertTrue(Schema::hasTable($table), "Missing {$table}");
         }
 
-        $this->assertDatabaseCount('calculators', 4);
-        $this->assertDatabaseCount('calculator_categories', 4);
-        $this->assertDatabaseCount('materials', 5);
+        $this->assertDatabaseCount('calculators', 20);
+        $this->assertDatabaseCount('calculator_categories', 8);
+        $this->assertDatabaseCount('materials', 23);
         $this->assertDatabaseCount('calculator_rule_sets', 4);
-        $this->assertSame(4, Calculator::query()->published()->count());
+        $this->assertSame(20, Calculator::query()->published()->count());
         $this->assertDatabaseMissing('users', ['can_access_admin' => true]);
     }
 }

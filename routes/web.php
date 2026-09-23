@@ -34,6 +34,30 @@ Route::get('/drywall/drywall-screw-calculator/', fn (PublishedCalculatorControll
 Route::get('/pavers/paver-base-calculator/', fn (PublishedCalculatorController $controller) => $controller->show('paver_base'))
     ->name('calculators.paver-base');
 
+$stageEightCalculatorRoutes = [
+    ['fence_post_concrete', '/fence/fence-post-concrete-calculator/', 'fence-post-concrete'],
+    ['fence_picket_spacing', '/fence/fence-picket-spacing-calculator/', 'fence-picket-spacing'],
+    ['privacy_fence', '/fence/privacy-fence-calculator/', 'privacy-fence'],
+    ['deck_screw', '/deck/deck-screw-calculator/', 'deck-screw'],
+    ['deck_joist', '/deck/deck-joist-calculator/', 'deck-joist'],
+    ['deck_footing', '/deck/deck-footing-calculator/', 'deck-footing'],
+    ['drywall_mud', '/drywall/drywall-mud-calculator/', 'drywall-mud'],
+    ['drywall_tape', '/drywall/drywall-tape-calculator/', 'drywall-tape'],
+    ['ceiling_drywall', '/drywall/ceiling-drywall-calculator/', 'ceiling-drywall'],
+    ['flooring_waste', '/flooring/flooring-waste-calculator/', 'flooring-waste'],
+    ['underlayment', '/flooring/underlayment-calculator/', 'underlayment'],
+    ['tile_grout', '/tile/tile-grout-calculator/', 'tile-grout'],
+    ['tile_box', '/tile/tile-box-calculator/', 'tile-box'],
+    ['paver_sand', '/pavers/paver-sand-calculator/', 'paver-sand'],
+    ['insulation_bags', '/insulation/insulation-bags-calculator/', 'insulation-bags'],
+    ['gravel_driveway', '/driveway/gravel-driveway-calculator/', 'gravel-driveway'],
+];
+
+foreach ($stageEightCalculatorRoutes as [$key, $path, $name]) {
+    Route::get($path, fn (PublishedCalculatorController $controller) => $controller->show($key))
+        ->name("calculators.{$name}");
+}
+
 Route::middleware(PrivateProjectHeaders::class)->group(function () {
     Route::get('/projects/', [ProjectController::class, 'index'])->name('projects.index');
     Route::get('/projects/choices', [ProjectController::class, 'choices'])->name('projects.choices');

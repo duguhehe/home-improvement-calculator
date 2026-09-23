@@ -70,4 +70,42 @@ export const FENCE_POST_SPACING_GOLDEN_FIXTURES: readonly GoldenFixture[] = [
             },
         ],
     },
+    {
+        id: 'fence_spacing_connected_corner',
+        calculatorKey: FENCE_POST_SPACING_DEFINITION_ID,
+        definitionVersion: '1.0.0',
+        formula: FORMULA,
+        unitSystem: 'imperial',
+        input: {
+            segments: [
+                {
+                    length: '16 ft',
+                    unit: 'ft',
+                    shared_start: false,
+                    reserved_spans: [],
+                    fixed_positions: [],
+                },
+                {
+                    length: '12 ft',
+                    unit: 'ft',
+                    shared_start: true,
+                    reserved_spans: [],
+                    fixed_positions: [],
+                },
+            ],
+            maximum_spacing: '8 ft',
+            maximum_spacing_unit: 'ft',
+            include_end_posts: true,
+        },
+        expectedMetrics: [
+            { key: FENCE_POST_SPACING_METRICS.totalPosts, siValue: 5 },
+            { key: FENCE_POST_SPACING_METRICS.intervals, siValue: 4 },
+            {
+                key: FENCE_POST_SPACING_METRICS.largestSpacing,
+                siValue: 2.4384,
+                displayValue: '8',
+                displayUnit: 'ft',
+            },
+        ],
+    },
 ];

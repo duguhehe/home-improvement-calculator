@@ -29,8 +29,8 @@ class CalculatorCoreStageOneTest extends TestCase
     public function test_calculator_catalog_validation_command_passes(): void
     {
         $this->artisan('calculators:validate')
-            ->expectsOutput('Calculator catalog valid: 5 definitions, 5 formulas, 8 rules, 30 fixtures.')
-            ->expectsOutput('CMS catalog valid: 4 published calculators.')
+            ->expectsOutput('Calculator catalog valid: 21 definitions, 5 formulas, 8 rules, 79 fixtures.')
+            ->expectsOutput('CMS catalog valid: 20 published calculators.')
             ->assertSuccessful();
     }
 }

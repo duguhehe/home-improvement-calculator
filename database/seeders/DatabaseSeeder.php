@@ -15,5 +15,6 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(CmsPrototypeSeeder::class);
+        $this->call(StageEightCalculatorSeeder::class);
     }
 }

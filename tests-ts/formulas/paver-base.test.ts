@@ -384,13 +384,13 @@ describe('layer_volume_v1', () => {
         expect(execution.result.shoppingList).toHaveLength(2);
     });
 
-    it('keeps all five definitions, formulas, eight rules, and thirty fixtures catalog-valid', () => {
+    it('keeps all launch definitions, four production families, rules, and fixtures catalog-valid', () => {
         expect(validateCalculatorCatalog()).toMatchObject({
             valid: true,
-            definitions: 5,
+            definitions: 21,
             formulas: 5,
             rules: 8,
-            fixtures: 30,
+            fixtures: 79,
         });
     });
 });

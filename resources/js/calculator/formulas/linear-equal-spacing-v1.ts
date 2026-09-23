@@ -12,6 +12,7 @@ import {
     LINEAR_EQUAL_SPACING_FORMULA_ID,
 } from '../fence-post-spacing-identifiers.ts';
 import type { FormulaExecutionContext, FormulaPlugin } from '../plugin.ts';
+import { calculateStage8Binding, STAGE8_BINDINGS_BY_FAMILY } from './stage-8-bindings.ts';
 
 type ReservedSpan = Readonly<{ start: number; width: number }>;
 type SegmentInput = Readonly<{
@@ -185,6 +186,8 @@ function failure(
 }
 
 function calculate(input: NormalizedInput, context: FormulaExecutionContext): CalculationResult {
+    if (context.calculatorKey !== 'fence_post_spacing')
+        return calculateStage8Binding(input, context, LINEAR_EQUAL_SPACING_FORMULA_ID);
     const segments = parseSegments(input.segments);
     const maximumSpacing = finiteNumber(input.maximum_spacing);
     const includeEndPosts = input.include_end_posts;
@@ -376,5 +379,6 @@ export const LINEAR_EQUAL_SPACING_FORMULA: FormulaPlugin = {
     sourceFile: 'resources/js/calculator/formulas/linear-equal-spacing-v1.ts',
     inputKeys: ['segments', 'maximum_spacing', 'include_end_posts'],
     outputMetricKeys: Object.values(FENCE_POST_SPACING_METRICS),
+    bindings: STAGE8_BINDINGS_BY_FAMILY.linear_equal_spacing_v1,
     calculate,
 };

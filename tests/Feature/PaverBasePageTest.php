@@ -34,9 +34,11 @@ class PaverBasePageTest extends TestCase
             ->assertDontSee('area=100');
     }
 
-    public function test_stage_six_admin_requires_authentication_and_other_paver_routes_are_not_exposed(): void
+    public function test_admin_requires_authentication_and_stage_eight_paver_sand_is_published(): void
     {
         $this->get('/admin/calculators')->assertRedirect('/admin/login');
-        $this->get('/pavers/paver-sand-calculator/')->assertNotFound();
+        $this->get('/pavers/paver-sand-calculator/')
+            ->assertOk()
+            ->assertSee('data-calculator-key="paver_sand"', false);
     }
 }

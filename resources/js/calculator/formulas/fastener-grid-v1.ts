@@ -12,6 +12,7 @@ import { DRYWALL_SCREW_METRICS, FASTENER_GRID_FORMULA_ID } from '../drywall-scre
 import { estimateFastenerGrid, type FastenerGridBreakdown } from '../fastener-grid.ts';
 import { calculateMultiArea, rectangleArea, type Rectangle } from '../geometry.ts';
 import type { FormulaExecutionContext, FormulaPlugin } from '../plugin.ts';
+import { calculateStage8Binding, STAGE8_BINDINGS_BY_FAMILY } from './stage-8-bindings.ts';
 import { calculateCostLine, optimizePackages, parseMoneyToMinorUnits } from '../purchasing.ts';
 import {
     createCustomDrywallFasteningRule,
@@ -381,6 +382,8 @@ function buildSurface(
 }
 
 function calculate(input: NormalizedInput, context: FormulaExecutionContext): CalculationResult {
+    if (context.calculatorKey !== 'drywall_screw')
+        return calculateStage8Binding(input, context, FASTENER_GRID_FORMULA_ID);
     const installation = stringValue(input.installation_type);
     const surfaceMode = stringValue(input.surface_mode);
     const sheetLength = numberValue(input.sheet_length);
@@ -780,5 +783,6 @@ export const FASTENER_GRID_FORMULA: FormulaPlugin = {
         DRYWALL_SCREW_METRICS.requiredScrews,
     ],
     optionalOutputMetricKeys: [DRYWALL_SCREW_METRICS.packageCount, DRYWALL_SCREW_METRICS.totalCost],
+    bindings: STAGE8_BINDINGS_BY_FAMILY.fastener_grid_v1,
     calculate,
 };

@@ -1,6 +1,6 @@
 import { CALCULATOR_DEFINITIONS, FORMULA_PLUGINS } from './catalog.ts';
 import { createCalculatorEngine } from './create-engine.ts';
-import { formulaIdentity } from './plugin.ts';
+import { formulaContractFor, formulaIdentity } from './plugin.ts';
 import { getUnitDefinition } from './units.ts';
 import {
     DRYWALL_FASTENING_RULE_SEEDS,
@@ -124,6 +124,25 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
                 ),
             );
         }
+        for (const [calculatorKey, contract] of Object.entries(plugin.bindings ?? {})) {
+            const allBindingOutputs = [...contract.outputMetricKeys, ...(contract.optionalOutputMetricKeys ?? [])];
+            if (
+                !STABLE_KEY.test(calculatorKey) ||
+                contract.inputKeys.length === 0 ||
+                contract.outputMetricKeys.length === 0 ||
+                duplicateValues(contract.inputKeys).length > 0 ||
+                duplicateValues(allBindingOutputs).length > 0 ||
+                [...contract.inputKeys, ...allBindingOutputs].some((key) => !STABLE_KEY.test(key))
+            ) {
+                issues.push(
+                    issue(
+                        'invalid_binding_contract',
+                        `${location}.${calculatorKey}`,
+                        'Formula bindings require unique stable input and output keys.',
+                    ),
+                );
+            }
+        }
     }
 
     for (const duplicate of duplicateValues(CALCULATOR_DEFINITIONS.map((definition) => definition.key))) {
@@ -193,7 +212,8 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
         for (const duplicate of duplicateValues(fieldKeys)) {
             issues.push(issue('duplicate_field', location, `Field ${duplicate} is declared more than once.`));
         }
-        if ([...fieldKeys].sort().join('|') !== [...plugin.inputKeys].sort().join('|')) {
+        const formulaContract = formulaContractFor(plugin, definition.key);
+        if ([...fieldKeys].sort().join('|') !== [...formulaContract.inputKeys].sort().join('|')) {
             issues.push(issue('input_contract_mismatch', location, 'Definition fields must match formula input keys.'));
         }
 
@@ -424,7 +444,11 @@ export function validateCalculatorCatalog(): CatalogValidationReport {
             );
         }
         for (const metricKey of renderedMetricKeys) {
-            if (![...plugin.outputMetricKeys, ...(plugin.optionalOutputMetricKeys ?? [])].includes(metricKey)) {
+            if (
+                ![...formulaContract.outputMetricKeys, ...(formulaContract.optionalOutputMetricKeys ?? [])].includes(
+                    metricKey,
+                )
+            ) {
                 issues.push(
                     issue(
                         'unknown_renderer_metric',

@@ -42,6 +42,14 @@ if (document.querySelector('[data-calculator-key="paver_base"]')) {
     });
 }
 
+if (
+    document.querySelector(
+        '[data-calculator-key]:not([data-fence-post-spacing-calculator]):not([data-flooring-box-calculator]):not([data-drywall-screw-calculator]):not([data-paver-base-calculator])',
+    )
+) {
+    void import('./calculator/pages/stage-8-generic.ts').then(({ mountStage8Calculators }) => mountStage8Calculators());
+}
+
 if (document.querySelector('[data-project-page]')) {
     void import('./project/page.ts').then(({ mountProjectPage }) => mountProjectPage());
 }

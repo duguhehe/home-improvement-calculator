@@ -104,7 +104,7 @@ class CmsPublicationTest extends TestCase
         $this->seed(CmsPrototypeSeeder::class);
 
         $this->assertSame('Editorially reviewed title', $calculator->fresh()->title);
-        $this->assertSame(4, Calculator::query()->count());
+        $this->assertSame(20, Calculator::query()->count());
     }
 
     public function test_calculators_validate_fails_when_a_published_record_drifts(): void
