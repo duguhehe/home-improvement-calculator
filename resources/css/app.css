@@ -1525,6 +1525,166 @@ h3 {
     }
 }
 
+.project-shell {
+    padding-block: clamp(2rem, 5vw, 4rem);
+    overflow-wrap: anywhere;
+}
+.project-shell > h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 1.12;
+}
+.project-shell > p {
+    max-width: 68ch;
+}
+.project-panel,
+.project-item,
+.project-list-card {
+    min-width: 0;
+    margin-block: 1.25rem;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    border: 1px solid var(--color-line);
+    border-radius: 0.8rem;
+    background: var(--color-paper);
+    box-shadow: 0 9px 28px rgb(23 35 29 / 4%);
+}
+.project-panel form,
+.project-action,
+[data-shopping-form] fieldset {
+    display: grid;
+    gap: 0.65rem;
+}
+.project-panel form {
+    max-width: 42rem;
+    margin-block: 1rem;
+}
+.project-panel label,
+.project-action label {
+    display: block;
+    font-weight: 700;
+}
+.project-panel input,
+.project-panel select,
+.project-action input,
+.project-action select {
+    width: 100%;
+    max-width: 100%;
+}
+.project-panel button,
+.project-actions button,
+.project-action button,
+.project-panel .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--color-forest);
+    cursor: pointer;
+}
+.project-panel button:focus-visible,
+.project-actions button:focus-visible,
+.project-action button:focus-visible,
+.project-shell a:focus-visible {
+    outline: 3px solid var(--color-copper);
+    outline-offset: 3px;
+}
+.project-panel button:disabled,
+.project-action button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+.project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-block: 1rem;
+}
+.project-metrics {
+    display: grid;
+    gap: 0.75rem;
+}
+.project-caution {
+    border-left: 4px solid var(--color-copper);
+    padding: 0.8rem;
+    background: #fff3dc;
+}
+.project-status {
+    border-left: 4px solid var(--color-forest);
+    padding: 0.8rem;
+    background: var(--color-moss);
+}
+.project-item dl,
+.project-action dl,
+.project-print dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0.4rem 0.8rem;
+}
+.project-item dd,
+.project-action dd,
+.project-print dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.project-shopping-list li {
+    margin-block: 0.8rem;
+}
+.project-shopping-list small {
+    display: block;
+}
+[data-shopping-form] fieldset {
+    margin-block: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--color-line);
+}
+.project-share-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+    margin-block: 0.7rem;
+}
+@media (min-width: 48rem) {
+    .project-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media print {
+    .site-header,
+    .site-footer,
+    .skip-link,
+    .project-actions,
+    .project-action,
+    form,
+    button,
+    [data-share-result],
+    [data-shopping-controls] {
+        display: none !important;
+    }
+    body {
+        background: #fff;
+        color: #000;
+    }
+    .shell {
+        width: 100%;
+    }
+    .project-shell {
+        padding: 0;
+    }
+    .project-panel,
+    .project-item {
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+        break-inside: avoid;
+    }
+    .project-print a::after {
+        content: '';
+    }
+}
+
 @media (min-width: 64rem) {
     .header-inner {
         min-height: 5.25rem;

@@ -3,7 +3,7 @@
 @section('title', $calculator->seo_title.' | '.config('app.name'))
 @section('meta_description', $calculator->meta_description)
 @section('canonical', rtrim(config('app.url'), '/').$calculator->path)
-@if($preview) @section('robots', 'noindex, nofollow, noarchive') @endif
+@if($preview || isset($projectEdit)) @section('robots', 'noindex, nofollow, noarchive') @endif
 
 @section('content')
     @if($preview)
@@ -15,6 +15,14 @@
             <div class="calculator-page-heading"><p class="eyebrow">{{ $calculator->category->name }}</p><h1>{{ $calculator->h1 }}</h1><p>{{ $calculator->short_description }}</p></div>
             <div
                 data-calculator-key="{{ $calculator->key }}"
+                data-manifest-schema="{{ config('calculators.manifest_schema_version') }}"
+                data-manifest-digest="{{ app(\App\Services\CalculatorManifestService::class)->load()['digest'] }}"
+                data-project-choices-url="{{ route('projects.choices') }}"
+                data-project-create-url="{{ route('projects.store') }}"
+                @isset($projectEdit)
+                    data-project-edit-snapshot-url="{{ $projectEdit['snapshotUrl'] }}"
+                    data-project-edit-confirm-url="{{ route('projects.items.confirm', [$projectEdit['projectId'], $projectEdit['itemId']]) }}"
+                @endisset
                 @if($calculator->key === 'fence_post_spacing') data-fence-post-spacing-calculator @endif
                 @if($calculator->key === 'flooring_box') data-flooring-box-calculator @endif
                 @if($calculator->key === 'drywall_screw') data-drywall-screw-calculator @endif
@@ -23,6 +31,7 @@
                 <p class="calculator-loading">Loading the calculator…</p>
                 <noscript><p class="calculator-noscript">JavaScript is required for the interactive estimate. The method, assumptions, limitations, and source information below remain available.</p></noscript>
             </div>
+            <form hidden>@csrf</form>
         </div>
     </section>
     <x-cms.structured-content :content="$calculator->content_json" />

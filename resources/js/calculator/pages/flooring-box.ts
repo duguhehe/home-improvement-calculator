@@ -15,6 +15,12 @@ import { mountRectangleAreaBuilder } from '../ui/rectangle-area-builder.ts';
 import { appendMetricSections, appendResultDetails } from '../ui/result-dom.ts';
 import { convertUnit } from '../units.ts';
 import { parseFiniteDecimal } from '../validation.ts';
+import {
+    appendProjectResultAction,
+    initializeProjectEdit,
+    restoreSessionForm,
+    savedInputText,
+} from '../../project/calculator-action.ts';
 
 function createFlooringBoxEngine(): CalculatorEngine {
     return createCalculatorEngineFor(FLOORING_BOX_DEFINITION, COVERAGE_PACKAGE_FORMULA);
@@ -205,6 +211,25 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
     layout.append(formCard, result);
     root.replaceChildren(layout);
 
+    const restore = (snapshot: { rawInput: Record<string, unknown>; unitSystem: UnitSystem }): void => {
+        const raw = snapshot.rawInput;
+        unitSystem = snapshot.unitSystem;
+        const radio = unitSwitch.querySelector<HTMLInputElement>(`input[value="${unitSystem}"]`);
+        if (radio) radio.checked = true;
+        includedBuilder.setRaw(raw.included_areas);
+        excludedBuilder.setRaw(raw.excluded_areas);
+        waste.input.value = savedInputText(raw.waste_percentage);
+        coverage.input.value = savedInputText(raw.coverage_per_box);
+        price.input.value = savedInputText(raw.price_per_box);
+        currency.input.value = savedInputText(raw.currency);
+    };
+    void initializeProjectEdit(root, restore).catch((error: unknown) => {
+        const notice = element('p', 'project-caution');
+        notice.textContent = String(error);
+        root.prepend(notice);
+    });
+    restoreSessionForm(root, FLOORING_BOX_DEFINITION.key, restore);
+
     unitSwitch.addEventListener('change', (event) => {
         const target = event.target;
         if (!(target instanceof HTMLInputElement) || target.name !== 'unit_system') {
@@ -230,19 +255,16 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
             name: 'calculation_started',
             calculatorKey: FLOORING_BOX_DEFINITION.key,
         });
-        const execution = engine.calculate(
-            FLOORING_BOX_DEFINITION.key,
-            {
-                included_areas: includedBuilder.readRaw(unitSystem),
-                excluded_areas: excludedBuilder.readRaw(unitSystem),
-                waste_percentage: waste.input.value,
-                coverage_per_box: coverage.input.value,
-                coverage_per_box_unit: unitSystem === 'imperial' ? 'ft2' : 'm2',
-                price_per_box: price.input.value,
-                currency: currency.input.value,
-            },
-            unitSystem,
-        );
+        const rawInput = {
+            included_areas: includedBuilder.readRaw(unitSystem),
+            excluded_areas: excludedBuilder.readRaw(unitSystem),
+            waste_percentage: waste.input.value,
+            coverage_per_box: coverage.input.value,
+            coverage_per_box_unit: unitSystem === 'imperial' ? 'ft2' : 'm2',
+            price_per_box: price.input.value,
+            currency: currency.input.value,
+        };
+        const execution = engine.calculate(FLOORING_BOX_DEFINITION.key, rawInput, unitSystem);
         if (!execution.result.ok) {
             showErrors(form, summary, execution.viewModel.errors, 'included_areas-heading');
             result.hidden = true;
@@ -254,6 +276,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         }
         clearErrors(form, summary);
         renderResult(result, execution, unitSystem);
+        appendProjectResultAction(root, result, FLOORING_BOX_DEFINITION, rawInput, unitSystem, execution);
         trackAllowedCalculatorEvent(analytics, FLOORING_BOX_DEFINITION.analyticsEvents, {
             name: 'calculation_succeeded',
             calculatorKey: FLOORING_BOX_DEFINITION.key,

@@ -21,6 +21,12 @@ import { mountRectangleAreaBuilder, type RectangleAreaBuilder } from '../ui/rect
 import { appendMetricSections, appendResultDetails } from '../ui/result-dom.ts';
 import { convertUnit } from '../units.ts';
 import { parseFiniteDecimal } from '../validation.ts';
+import {
+    appendProjectResultAction,
+    initializeProjectEdit,
+    restoreSessionForm,
+    savedInputText,
+} from '../../project/calculator-action.ts';
 
 type TextControl = Readonly<{ field: HTMLElement; input: HTMLInputElement }>;
 type SelectControl = Readonly<{ field: HTMLElement; select: HTMLSelectElement }>;
@@ -462,6 +468,45 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
     ceiling.rule.select.addEventListener('change', updateVisibility);
     updateVisibility();
 
+    const restore = (snapshot: { rawInput: Record<string, unknown>; unitSystem: UnitSystem }): void => {
+        const raw = snapshot.rawInput;
+        unitSystem = snapshot.unitSystem;
+        const radio = unitSwitch.querySelector<HTMLInputElement>(`input[value="${unitSystem}"]`);
+        if (radio) radio.checked = true;
+        installation.select.value = savedInputText(raw.installation_type, 'wall');
+        surfaceMode.select.value = savedInputText(raw.surface_mode, 'dimensions');
+        sheetLength.input.value = savedInputText(raw.sheet_length);
+        sheetWidth.input.value = savedInputText(raw.sheet_width);
+        thickness.select.value = savedInputText(raw.sheet_thickness);
+        framingType.select.value = savedInputText(raw.framing_type);
+        assemblyType.select.value = savedInputText(raw.assembly_type);
+        layers.input.value = savedInputText(raw.layers);
+        allowance.input.value = savedInputText(raw.allowance_percentage);
+        packageSize.input.value = savedInputText(raw.screws_per_package);
+        price.input.value = savedInputText(raw.package_price);
+        currency.input.value = savedInputText(raw.currency);
+        for (const [kind, controls] of [
+            ['wall', wall],
+            ['ceiling', ceiling],
+        ] as const) {
+            controls.rule.select.value = savedInputText(raw[`${kind}_rule`]);
+            controls.framing.input.value = savedInputText(raw[`${kind}_framing_spacing`]);
+            controls.fieldSpacing.input.value = savedInputText(raw[`${kind}_field_spacing`]);
+            controls.edgeSpacing.input.value = savedInputText(raw[`${kind}_edge_spacing`]);
+            controls.total.input.value = savedInputText(raw[`${kind}_total_area`]);
+            controls.openingTotal.input.value = savedInputText(raw[`${kind}_openings_area`]);
+            if (raw[`${kind}_areas`] !== undefined) controls.included.setRaw(raw[`${kind}_areas`]);
+            if (raw[`${kind}_openings`] !== undefined) controls.openings.setRaw(raw[`${kind}_openings`]);
+        }
+        updateVisibility();
+    };
+    void initializeProjectEdit(root, restore).catch((error: unknown) => {
+        const notice = element('p', 'project-caution');
+        notice.textContent = String(error);
+        root.prepend(notice);
+    });
+    restoreSessionForm(root, DRYWALL_SCREW_DEFINITION.key, restore);
+
     unitSwitch.addEventListener('change', (event) => {
         const target = event.target;
         if (!(target instanceof HTMLInputElement) || target.name !== 'unit_system') return;
@@ -567,6 +612,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         }
         clearErrors(form, summary);
         renderResult(result, execution);
+        appendProjectResultAction(root, result, DRYWALL_SCREW_DEFINITION, rawInput, unitSystem, execution);
         trackAllowedCalculatorEvent(analytics, DRYWALL_SCREW_DEFINITION.analyticsEvents, {
             name: 'calculation_succeeded',
             calculatorKey: DRYWALL_SCREW_DEFINITION.key,

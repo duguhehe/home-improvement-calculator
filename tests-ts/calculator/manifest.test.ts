@@ -12,7 +12,7 @@ describe('code-owned calculator manifest', () => {
 
         expect(second).toEqual(first);
         expect(committed).toEqual(first);
-        expect(first.schemaVersion).toBe('1.2.0');
+        expect(first.schemaVersion).toBe('1.3.0');
         expect(
             first.definitions.every(
                 (definition) => 'identifier' in definition.formula && !('key' in definition.formula),

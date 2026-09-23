@@ -4,6 +4,12 @@ import { convertLengthInput } from './length-input.ts';
 
 type AreaValue = Readonly<{ length: string; width: string }>;
 
+function isAreaValue(value: unknown): value is AreaValue {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+    const candidate = value as Record<string, unknown>;
+    return typeof candidate.length === 'string' && typeof candidate.width === 'string';
+}
+
 export type RectangleAreaBuilderConfig = Readonly<{
     fieldKey: string;
     heading: string;
@@ -16,6 +22,7 @@ export type RectangleAreaBuilderConfig = Readonly<{
 
 export type RectangleAreaBuilder = Readonly<{
     readRaw: (unitSystem: UnitSystem) => readonly Readonly<Record<string, unknown>>[];
+    setRaw: (values: unknown) => void;
     convertUnitSystem: (from: UnitSystem, to: UnitSystem) => void;
 }>;
 
@@ -116,6 +123,17 @@ export function mountRectangleAreaBuilder(host: HTMLElement, config: RectangleAr
                 ...value,
                 unit: unitSystem === 'imperial' ? 'ft' : 'm',
             })),
+        setRaw: (values) => {
+            if (
+                !Array.isArray(values) ||
+                values.length < config.minItems ||
+                values.length > config.maxItems ||
+                !values.every(isAreaValue)
+            ) {
+                throw new TypeError('Saved area inputs are invalid.');
+            }
+            render(values.map((value) => ({ length: value.length, width: value.width })));
+        },
         convertUnitSystem: (from, to) => {
             render(
                 readValues().map((value) => ({

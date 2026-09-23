@@ -41,3 +41,11 @@ if (document.querySelector('[data-calculator-key="paver_base"]')) {
         mountPaverBaseCalculator();
     });
 }
+
+if (document.querySelector('[data-project-page]')) {
+    void import('./project/page.ts').then(({ mountProjectPage }) => mountProjectPage());
+}
+
+if (document.querySelector('[data-share-bootstrap]')) {
+    void import('./project/share-bootstrap.ts').then(({ mountShareBootstrap }) => mountShareBootstrap());
+}

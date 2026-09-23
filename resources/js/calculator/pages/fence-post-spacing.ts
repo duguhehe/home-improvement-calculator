@@ -12,6 +12,12 @@ import { clearErrors, element, fieldError, inputHelp, showErrors } from '../ui/c
 import { createFencePostSpacingVisualizationViewModel } from '../visualizations/fence-post-spacing.ts';
 import { convertLengthInput } from '../ui/length-input.ts';
 import { appendMetricSections, appendResultDetails } from '../ui/result-dom.ts';
+import {
+    appendProjectResultAction,
+    initializeProjectEdit,
+    restoreSessionForm,
+    savedInputText,
+} from '../../project/calculator-action.ts';
 
 type PreservedSegment = Readonly<{
     length: string;
@@ -397,6 +403,40 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
     layout.append(formCard, result);
     root.replaceChildren(layout);
 
+    const restore = (snapshot: { rawInput: Record<string, unknown>; unitSystem: UnitSystem }): void => {
+        const raw = snapshot.rawInput;
+        if (!Array.isArray(raw.segments)) throw new TypeError('Saved fence runs are invalid.');
+        unitSystem = snapshot.unitSystem;
+        const radio = unitSwitch.querySelector<HTMLInputElement>(`input[value="${unitSystem}"]`);
+        if (radio) radio.checked = true;
+        renderSegments(
+            raw.segments.map((candidate) => {
+                const segment = candidate as {
+                    length?: string;
+                    shared_start?: boolean;
+                    reserved_spans?: { start: string; width: string }[];
+                    fixed_positions?: string[];
+                };
+                return {
+                    length: segment.length ?? '',
+                    sharedStart: segment.shared_start ?? false,
+                    reservedSpans: (segment.reserved_spans ?? [])
+                        .map((span) => `${span.start} | ${span.width}`)
+                        .join('\n'),
+                    fixedPositions: (segment.fixed_positions ?? []).join('\n'),
+                };
+            }),
+        );
+        spacingInput.value = savedInputText(raw.maximum_spacing);
+        includeField.querySelector<HTMLInputElement>('input')!.checked = raw.include_end_posts === true;
+    };
+    void initializeProjectEdit(root, restore).catch((error: unknown) => {
+        const notice = element('p', 'project-caution');
+        notice.textContent = String(error);
+        root.prepend(notice);
+    });
+    restoreSessionForm(root, FENCE_POST_SPACING_DEFINITION.key, restore);
+
     addSegment.addEventListener('click', () => {
         const values = readSegments(segmentList);
         if (values.length < 20) {
@@ -459,11 +499,8 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
             name: 'calculation_started',
             calculatorKey: FENCE_POST_SPACING_DEFINITION.key,
         });
-        const execution = engine.calculate(
-            FENCE_POST_SPACING_DEFINITION.key,
-            rawInput(form, segmentList, unitSystem),
-            unitSystem,
-        );
+        const inputs = rawInput(form, segmentList, unitSystem);
+        const execution = engine.calculate(FENCE_POST_SPACING_DEFINITION.key, inputs, unitSystem);
         if (!execution.result.ok) {
             showErrors(form, summary, execution.viewModel.errors, 'fence-segments');
             result.hidden = true;
@@ -475,6 +512,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         }
         clearErrors(form, summary);
         renderResult(result, execution, unitSystem);
+        appendProjectResultAction(root, result, FENCE_POST_SPACING_DEFINITION, inputs, unitSystem, execution);
         trackAllowedCalculatorEvent(analytics, FENCE_POST_SPACING_DEFINITION.analyticsEvents, {
             name: 'calculation_succeeded',
             calculatorKey: FENCE_POST_SPACING_DEFINITION.key,

@@ -1,12 +1,48 @@
 {
-    "schemaVersion": "1.2.0",
+    "schemaVersion": "1.3.0",
     "definitions": [
         {
             "key": "drywall_screw",
             "version": "1.0.0",
             "route": "/drywall/drywall-screw-calculator/",
             "visibility": "public",
+            "inputFields": [
+                "allowance_percentage",
+                "assembly_type",
+                "ceiling_areas",
+                "ceiling_edge_spacing",
+                "ceiling_field_spacing",
+                "ceiling_framing_spacing",
+                "ceiling_openings",
+                "ceiling_openings_area",
+                "ceiling_rule",
+                "ceiling_total_area",
+                "currency",
+                "framing_type",
+                "installation_type",
+                "layers",
+                "package_price",
+                "screws_per_package",
+                "sheet_length",
+                "sheet_thickness",
+                "sheet_width",
+                "surface_mode",
+                "wall_areas",
+                "wall_edge_spacing",
+                "wall_field_spacing",
+                "wall_framing_spacing",
+                "wall_openings",
+                "wall_openings_area",
+                "wall_rule",
+                "wall_total_area"
+            ],
             "formula": { "identifier": "fastener_grid_v1", "version": "1.0.0" },
+            "declaredRules": [
+                { "key": "usg_j371_wall_single_layer", "version": "1.0.0", "sourceId": "usg_j371_rev_9_15" },
+                { "key": "usg_j371_ceiling_single_layer", "version": "1.0.0", "sourceId": "usg_j371_rev_9_15" },
+                { "key": "custom_wall_fastening_rule", "version": "1.0.0", "sourceId": "user_supplied" },
+                { "key": "custom_ceiling_fastening_rule", "version": "1.0.0", "sourceId": "user_supplied" }
+            ],
             "requiredRules": [
                 { "key": "usg_j371_wall_single_layer", "version": "1.0.0", "sourceId": "usg_j371_rev_9_15" },
                 { "key": "usg_j371_ceiling_single_layer", "version": "1.0.0", "sourceId": "usg_j371_rev_9_15" }
@@ -17,7 +53,9 @@
             "version": "1.0.0",
             "route": "/fence/fence-post-spacing-calculator/",
             "visibility": "public",
+            "inputFields": ["include_end_posts", "maximum_spacing", "segments"],
             "formula": { "identifier": "linear_equal_spacing_v1", "version": "1.0.0" },
+            "declaredRules": [],
             "requiredRules": []
         },
         {
@@ -25,7 +63,16 @@
             "version": "1.0.0",
             "route": "/flooring/flooring-box-calculator/",
             "visibility": "public",
+            "inputFields": [
+                "coverage_per_box",
+                "currency",
+                "excluded_areas",
+                "included_areas",
+                "price_per_box",
+                "waste_percentage"
+            ],
             "formula": { "identifier": "coverage_package_v1", "version": "1.0.0" },
+            "declaredRules": [],
             "requiredRules": []
         },
         {
@@ -33,7 +80,22 @@
             "version": "1.0.0",
             "route": "/pavers/paver-base-calculator/",
             "visibility": "public",
+            "inputFields": ["excluded_areas", "included_areas", "layers", "project_type"],
             "formula": { "identifier": "layer_volume_v1", "version": "1.0.0" },
+            "declaredRules": [
+                {
+                    "key": "belgard_pedestrian_base_4_6in_reference",
+                    "version": "1.0.0",
+                    "sourceId": "belgard_installation_guidelines_2026_09_18"
+                },
+                {
+                    "key": "belgard_pedestrian_bedding_1in_reference",
+                    "version": "1.0.0",
+                    "sourceId": "belgard_installation_guidelines_2026_09_18"
+                },
+                { "key": "custom_aggregate_base_reference", "version": "1.0.0", "sourceId": "user_supplied" },
+                { "key": "custom_bedding_layer_reference", "version": "1.0.0", "sourceId": "user_supplied" }
+            ],
             "requiredRules": [
                 {
                     "key": "belgard_pedestrian_base_4_6in_reference",
@@ -52,7 +114,9 @@
             "version": "1.0.0",
             "route": "/__dev/calculator-preview",
             "visibility": "development",
+            "inputFields": ["project_length"],
             "formula": { "identifier": "stage1_dummy_passthrough", "version": "1.0.0" },
+            "declaredRules": [],
             "requiredRules": []
         }
     ],
@@ -333,23 +397,23 @@
         },
         {
             "path": "resources/js/calculator/manifest.ts",
-            "sha256": "19ca66c08d0f33215f6aaeec33f45bf13bc4ecd4536ea66f9251f1bfd6766e85"
+            "sha256": "b327024460369b56ca56532359fa968253d2a559afe8fcc933520342a94ad644"
         },
         {
             "path": "resources/js/calculator/pages/drywall-screw.ts",
-            "sha256": "06667048ef6611ab786e890535853847ea7d0547f7a14caa89d08586f0e09c3c"
+            "sha256": "fb6979f86dbdc205b4707be54c01896182569875226f567165d798c25ea7e3af"
         },
         {
             "path": "resources/js/calculator/pages/fence-post-spacing.ts",
-            "sha256": "f8777febee1f40d4cff505059dfe8f0a9b646d7149777213486252cc69b72882"
+            "sha256": "5814a599861090107f4c70d73de589a25dbd0d2f3e42e0b44e4635eb7ccfc437"
         },
         {
             "path": "resources/js/calculator/pages/flooring-box.ts",
-            "sha256": "c81fea814f41d2571388d3a3f8e350bb7dea7d72de30d33cbcb651301c1e8fe3"
+            "sha256": "14a96349f509870e2aec974a8e2645e9d3045e2b03927a8a517fce550bd9a99f"
         },
         {
             "path": "resources/js/calculator/pages/paver-base.ts",
-            "sha256": "b43ffaf2251102a7a21f9b64a20092dddfcd57c6a99e1566e8c043d39d2acb97"
+            "sha256": "b100b42c0d70c93130b39b8ee0c7a77160f6143999498cb40ab8511b37792238"
         },
         {
             "path": "resources/js/calculator/paver-base-identifiers.ts",
@@ -401,7 +465,7 @@
         },
         {
             "path": "resources/js/calculator/ui/rectangle-area-builder.ts",
-            "sha256": "8f2e3321112de5744724c57b072dee5f5571e3e45701671e303ea244014db620"
+            "sha256": "0b7d0fed90698d2354e38a657b2246b1f71be945fa44609f0cd179b1e08528fa"
         },
         {
             "path": "resources/js/calculator/ui/result-dom.ts",
@@ -424,5 +488,5 @@
             "sha256": "8f2926159edf0eb44acc2f6cf4379f78dba4aca4bbc0b50be14d87bd5625d244"
         }
     ],
-    "digest": "7dd72a90ac173eaeca188ccad562b062405779bf42ed50749248359b01a99101"
+    "digest": "a10eeb0767e0f993adccd4d4a45514e663382e9219648bd8536ba7e0700bad64"
 }

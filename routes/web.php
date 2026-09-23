@@ -7,10 +7,13 @@ use App\Http\Controllers\Admin\CalculatorPublicationController;
 use App\Http\Controllers\Admin\CmsResourceController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectShareController;
 use App\Http\Controllers\PublishedCalculatorController;
 use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\AdminSecurityHeaders;
+use App\Http\Middleware\PrivateProjectHeaders;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -30,6 +33,29 @@ Route::get('/drywall/drywall-screw-calculator/', fn (PublishedCalculatorControll
 
 Route::get('/pavers/paver-base-calculator/', fn (PublishedCalculatorController $controller) => $controller->show('paver_base'))
     ->name('calculators.paver-base');
+
+Route::middleware(PrivateProjectHeaders::class)->group(function () {
+    Route::get('/projects/', [ProjectController::class, 'index'])->name('projects.index');
+    Route::get('/projects/choices', [ProjectController::class, 'choices'])->name('projects.choices');
+    Route::post('/projects/', [ProjectController::class, 'store'])->middleware('throttle:project-mutation')->name('projects.store');
+    Route::get('/projects/{project}/', [ProjectController::class, 'show'])->name('projects.show');
+    Route::patch('/projects/{project}/', [ProjectController::class, 'update'])->middleware('throttle:project-mutation')->name('projects.update');
+    Route::delete('/projects/{project}/', [ProjectController::class, 'destroy'])->middleware('throttle:project-mutation')->name('projects.destroy');
+    Route::post('/projects/{project}/items', [ProjectController::class, 'addItem'])->middleware('throttle:project-mutation')->name('projects.items.store');
+    Route::post('/projects/{project}/items/reorder', [ProjectController::class, 'reorder'])->middleware('throttle:project-mutation')->name('projects.items.reorder');
+    Route::patch('/projects/{project}/items/{item}', [ProjectController::class, 'renameItem'])->middleware('throttle:project-mutation')->name('projects.items.update');
+    Route::delete('/projects/{project}/items/{item}', [ProjectController::class, 'removeItem'])->middleware('throttle:project-mutation')->name('projects.items.destroy');
+    Route::get('/projects/{project}/items/{item}/edit', [ProjectController::class, 'edit'])->name('projects.items.edit');
+    Route::get('/projects/{project}/items/{item}/snapshot', [ProjectController::class, 'snapshot'])->name('projects.items.snapshot');
+    Route::post('/projects/{project}/items/{item}/confirm', [ProjectController::class, 'confirm'])->middleware('throttle:project-mutation')->name('projects.items.confirm');
+    Route::post('/projects/{project}/shopping', [ProjectController::class, 'saveShopping'])->middleware('throttle:project-mutation')->name('projects.shopping.store');
+    Route::get('/projects/{project}/print', [ProjectController::class, 'print'])->name('projects.print');
+    Route::post('/projects/{project}/shares', [ProjectShareController::class, 'create'])->middleware('throttle:project-share')->name('projects.shares.store');
+    Route::delete('/projects/{project}/shares/{share}', [ProjectShareController::class, 'revoke'])->middleware('throttle:project-share')->name('projects.shares.destroy');
+    Route::get('/shares/{share}/', [ProjectShareController::class, 'bootstrap'])->name('shares.bootstrap');
+    Route::post('/shares/{share}/exchange', [ProjectShareController::class, 'exchange'])->middleware('throttle:share-exchange')->name('shares.exchange');
+    Route::get('/shares/{share}/view/', [ProjectShareController::class, 'view'])->name('shares.view');
+});
 
 Route::middleware(AdminSecurityHeaders::class)->group(function () {
     Route::get('/admin/login', [AuthController::class, 'create'])->name('admin.login');

@@ -37,5 +37,14 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('admin-login', fn (Request $request) => Limit::perMinute(5)->by(
             mb_strtolower((string) $request->input('email')).'|'.$request->ip(),
         ));
+        RateLimiter::for('project-mutation', fn (Request $request) => Limit::perMinute(40)->by(
+            hash('sha256', (string) $request->cookie('project_owner').'|'.$request->ip()),
+        ));
+        RateLimiter::for('project-share', fn (Request $request) => Limit::perMinute(5)->by(
+            hash('sha256', (string) $request->cookie('project_owner').'|'.$request->ip()),
+        ));
+        RateLimiter::for('share-exchange', fn (Request $request) => Limit::perMinute(8)->by(
+            $request->ip().'|'.(string) $request->route('share'),
+        ));
     }
 }

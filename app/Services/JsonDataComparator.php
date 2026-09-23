@@ -4,6 +4,12 @@ namespace App\Services;
 
 final class JsonDataComparator
 {
+    /** @param array<array-key, mixed> $value */
+    public static function digest(array $value): string
+    {
+        return hash('sha256', json_encode(self::canonical($value), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    }
+
     public static function same(mixed $left, mixed $right): bool
     {
         if (! is_array($left) || ! is_array($right)) {

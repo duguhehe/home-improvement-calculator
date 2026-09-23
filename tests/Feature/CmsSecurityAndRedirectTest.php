@@ -63,13 +63,13 @@ class CmsSecurityAndRedirectTest extends TestCase
         $service->save(['source_path' => '/cycle-b', 'destination_path' => '/cycle-a', 'http_status' => 301, 'is_active' => true], $actor);
     }
 
-    public function test_draft_is_not_public_and_no_unapproved_stage_seven_routes_exist(): void
+    public function test_draft_is_not_public_and_projects_do_not_expose_admin_or_api_routes(): void
     {
         $calculator = Calculator::query()->where('key', 'paver_base')->sole();
         $calculator->forceFill(['status' => 'draft', 'indexing_status' => 'noindex', 'published_at' => null])->save();
 
         $this->get($calculator->path)->assertNotFound();
-        $this->get('/projects')->assertNotFound();
+        $this->get('/projects/')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
         $this->get('/admin/projects')->assertNotFound();
         $this->get('/api/projects')->assertNotFound();
     }

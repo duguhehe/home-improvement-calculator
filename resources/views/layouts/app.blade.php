@@ -34,6 +34,7 @@
                         <a class="nav-link" href="{{ route('calculators.flooring-box').'/' }}" @if (request()->routeIs('calculators.flooring-box')) aria-current="page" @endif>Flooring boxes</a>
                         <a class="nav-link" href="{{ route('calculators.drywall-screw').'/' }}" @if (request()->routeIs('calculators.drywall-screw')) aria-current="page" @endif>Drywall screws</a>
                         <a class="nav-link" href="{{ route('calculators.paver-base').'/' }}" @if (request()->routeIs('calculators.paver-base')) aria-current="page" @endif>Paver base</a>
+                        <a class="nav-link" href="{{ route('projects.index') }}" @if (request()->routeIs('projects.*')) aria-current="page" @endif>My projects</a>
                     </nav>
                 </div>
             </header>

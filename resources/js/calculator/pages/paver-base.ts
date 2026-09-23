@@ -21,6 +21,12 @@ import { mountRectangleAreaBuilder } from '../ui/rectangle-area-builder.ts';
 import { appendMetricSections, appendResultDetails } from '../ui/result-dom.ts';
 import { convertUnit, getUnitDefinition } from '../units.ts';
 import { parseFiniteDecimal } from '../validation.ts';
+import {
+    appendProjectResultAction,
+    initializeProjectEdit,
+    restoreSessionForm,
+    savedInputText,
+} from '../../project/calculator-action.ts';
 
 type LayerKey = 'aggregate_base' | 'bedding_layer';
 type LayerElements = Readonly<{
@@ -662,6 +668,51 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
     layout.append(formCard, result);
     root.replaceChildren(layout);
 
+    const restore = (snapshot: { rawInput: Record<string, unknown>; unitSystem: UnitSystem }): void => {
+        const raw = snapshot.rawInput;
+        unitSystem = snapshot.unitSystem;
+        const radio = unitSwitch.querySelector<HTMLInputElement>(`input[value="${unitSystem}"]`);
+        if (radio) radio.checked = true;
+        project.select.value = savedInputText(raw.project_type);
+        included.setRaw(raw.included_areas);
+        excluded.setRaw(raw.excluded_areas);
+        if (!Array.isArray(raw.layers)) throw new TypeError('Saved layer inputs are invalid.');
+        for (const layer of layers) {
+            const value = raw.layers.find((candidate) => (candidate as { key?: string }).key === layer.key) as
+                Record<string, unknown> | undefined;
+            if (!value) continue;
+            layer.enabled.checked = value.enabled === true;
+            layer.materialLabel.value = savedInputText(value.material_label);
+            layer.rule.value = savedInputText(value.rule_key);
+            layer.depth.value = savedInputText(value.compacted_depth);
+            layer.depthUnit.value = savedInputText(value.compacted_depth_unit, layer.depthUnit.value);
+            layer.depthConfirmed.checked = value.depth_confirmed === true;
+            layer.multiplier.value = savedInputText(value.loose_volume_multiplier);
+            layer.waste.value = savedInputText(value.waste_percentage);
+            layer.density.value = savedInputText(value.purchase_bulk_density);
+            layer.densityUnit.value = savedInputText(value.purchase_bulk_density_unit, layer.densityUnit.value);
+            layer.densityBasis.value = savedInputText(value.density_basis, 'purchase_loose_bulk');
+            layer.purchaseMethod.value = savedInputText(value.purchase_method, 'none');
+            layer.packageVolume.value = savedInputText(value.volume_per_package);
+            layer.packageVolumeUnit.value = savedInputText(
+                value.volume_per_package_unit,
+                layer.packageVolumeUnit.value,
+            );
+            layer.packageMass.value = savedInputText(value.mass_per_package);
+            layer.packageMassUnit.value = savedInputText(value.mass_per_package_unit, layer.packageMassUnit.value);
+            layer.unitPrice.value = savedInputText(value.unit_price);
+            layer.currency.value = savedInputText(value.currency);
+            syncLayerControls(layer, unitSystem);
+            layer.priceUnit.value = savedInputText(value.price_unit, layer.priceUnit.value);
+        }
+    };
+    void initializeProjectEdit(root, restore).catch((error: unknown) => {
+        const notice = element('p', 'project-caution');
+        notice.textContent = String(error);
+        root.prepend(notice);
+    });
+    restoreSessionForm(root, PAVER_BASE_DEFINITION.key, restore);
+
     unitSwitch.addEventListener('change', (event) => {
         const target = event.target;
         if (!(target instanceof HTMLInputElement) || target.name !== 'unit_system') return;
@@ -690,16 +741,13 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
             name: 'calculation_started',
             calculatorKey: PAVER_BASE_DEFINITION.key,
         });
-        const execution = engine.calculate(
-            PAVER_BASE_DEFINITION.key,
-            {
-                project_type: project.select.value,
-                included_areas: included.readRaw(unitSystem),
-                excluded_areas: excluded.readRaw(unitSystem),
-                layers: layers.map(readLayer),
-            },
-            unitSystem,
-        );
+        const rawInput = {
+            project_type: project.select.value,
+            included_areas: included.readRaw(unitSystem),
+            excluded_areas: excluded.readRaw(unitSystem),
+            layers: layers.map(readLayer),
+        };
+        const execution = engine.calculate(PAVER_BASE_DEFINITION.key, rawInput, unitSystem);
         if (!execution.result.ok) {
             showErrors(form, summary, execution.result.errors, submit.id);
             result.hidden = true;
@@ -710,6 +758,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
             return;
         }
         renderResult(result, execution, unitSystem);
+        appendProjectResultAction(root, result, PAVER_BASE_DEFINITION, rawInput, unitSystem, execution);
         trackAllowedCalculatorEvent(analytics, PAVER_BASE_DEFINITION.analyticsEvents, {
             name: 'calculation_succeeded',
             calculatorKey: PAVER_BASE_DEFINITION.key,
