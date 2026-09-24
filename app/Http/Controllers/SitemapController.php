@@ -2,21 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Calculator;
+use App\Services\Seo\SeoLaunchService;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
 {
-    public function __invoke(): Response
+    public function __invoke(SeoLaunchService $seo): Response
     {
-        $calculators = Calculator::query()
-            ->published()
-            ->where('indexing_status', 'index')
-            ->orderBy('path')
-            ->get(['path', 'updated_at']);
-
         return response()
-            ->view('sitemap', ['calculators' => $calculators])
+            ->view('sitemap', ['entries' => $seo->indexableEntries()])
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 }

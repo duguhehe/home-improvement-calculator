@@ -18,6 +18,7 @@ class Calculator extends Model
         'definition_version', 'formula_key', 'formula_version', 'default_unit_system', 'supported_unit_systems',
         'content_schema_version', 'content_json', 'status', 'indexing_status', 'seo_title', 'meta_description',
         'h1', 'seed_version', 'seed_payload_hash', 'published_at', 'created_by', 'updated_by', 'published_by',
+        'editorially_reviewed_at', 'editorial_review_note',
     ];
 
     protected function casts(): array
@@ -26,6 +27,7 @@ class Calculator extends Model
             'supported_unit_systems' => 'array',
             'content_json' => 'array',
             'published_at' => 'datetime',
+            'editorially_reviewed_at' => 'datetime',
         ];
     }
 

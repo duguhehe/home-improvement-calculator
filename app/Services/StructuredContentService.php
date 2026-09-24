@@ -12,6 +12,7 @@ class StructuredContentService
         'steps' => ['type', 'eyebrow', 'heading', 'items'],
         'notice' => ['type', 'heading', 'text'],
         'source' => ['type', 'heading', 'text', 'link'],
+        'diagram' => ['type', 'heading', 'caption', 'variant', 'labels'],
     ];
 
     /** @param array<string, mixed> $content
@@ -73,6 +74,21 @@ class StructuredContentService
         foreach (['text', 'eyebrow', 'heading'] as $field) {
             if (array_key_exists($field, $block)) {
                 $this->validateText($block[$field], "Block {$index} {$field}", $errors);
+            }
+        }
+        if ($block['type'] === 'diagram') {
+            $this->validateText($block['caption'] ?? null, "Block {$index} caption", $errors);
+            $variant = $block['variant'] ?? null;
+            if (! is_string($variant) || ! in_array($variant, ['fence-run', 'deck-grid', 'drywall-surfaces', 'coverage-flow', 'layer-section'], true)) {
+                $errors[] = "Block {$index} diagram uses an unsupported variant.";
+            }
+            $labels = $block['labels'] ?? null;
+            if (! is_array($labels) || count($labels) < 3 || count($labels) > 6) {
+                $errors[] = "Block {$index} diagram requires three to six labels.";
+            } else {
+                foreach ($labels as $label) {
+                    $this->validateText($label, "Block {$index} diagram label", $errors);
+                }
             }
         }
         if (in_array($block['type'], ['section', 'steps', 'notice', 'source'], true) && empty($block['heading'])) {

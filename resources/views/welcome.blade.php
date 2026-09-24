@@ -1,5 +1,12 @@
 @extends('layouts.app')
 
+@section('title', config('seo.home.title').' | '.config('app.name'))
+@section('meta_description', config('seo.home.description'))
+@section('canonical', rtrim(config('app.url'), '/').'/')
+@section('og_title', config('seo.home.title'))
+@section('og_description', config('seo.home.description'))
+@push('structured_data')<x-seo.structured-data :data="$structuredData" />@endpush
+
 @section('content')
     <section class="hero">
         <div class="shell hero-grid">
@@ -10,8 +17,9 @@
 
                 <div class="foundation-note" role="note">
                     <span class="foundation-note-mark" aria-hidden="true"></span>
-                    <p>The calculator workspace is being prepared. No project inputs are collected at this stage.</p>
+                    <p>Choose from 20 tested calculators, then keep compatible material results together in a private Project.</p>
                 </div>
+                <a class="text-link" href="{{ route('calculators.fence-post-spacing').'/' }}">Try the Fence Post Spacing Calculator <span aria-hidden="true">→</span></a>
             </div>
 
             <div class="measure-card" aria-label="Planning workflow">
@@ -44,6 +52,28 @@
                         <span class="{{ $tick % 4 === 0 ? 'is-major' : '' }}"></span>
                     @endforeach
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="launch-directory" aria-labelledby="hub-directory-title">
+        <div class="shell">
+            <div class="section-heading"><p class="eyebrow">Calculator hubs</p><h2 id="hub-directory-title">Start with the part of the project you can measure.</h2></div>
+            <div class="launch-card-grid">
+                @foreach($hubs as $hub)
+                    <article class="launch-card"><p class="eyebrow">{{ $hub['calculator_count'] }} calculators</p><h3><a href="{{ $hub['path'] }}">{{ $hub['model']->name }}</a></h3><p>{{ $hub['model']->summary }}</p><a class="text-link" href="{{ $hub['path'] }}">Open {{ $hub['model']->name }} <span aria-hidden="true">→</span></a></article>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section class="launch-directory launch-directory--muted" aria-labelledby="guide-directory-title">
+        <div class="shell">
+            <div class="section-heading"><p class="eyebrow">Measurement guides</p><h2 id="guide-directory-title">Build a better input plan before calculating.</h2></div>
+            <div class="guide-link-grid">
+                @foreach($guides as $guide)
+                    <article><h3><a href="{{ $guide->path }}">{{ $guide->title }}</a></h3><p>{{ $guide->excerpt }}</p></article>
+                @endforeach
             </div>
         </div>
     </section>

@@ -1909,3 +1909,209 @@ h3 {
         width: min(100% - 3rem, 80rem);
     }
 }
+
+.content-hero {
+    padding-block: 1.25rem 4rem;
+    border-bottom: 1px solid var(--color-line);
+    background: radial-gradient(circle at 88% 8%, rgb(185 97 49 / 13%), transparent 25rem), var(--color-paper);
+}
+
+.content-hero-copy {
+    max-width: 50rem;
+    padding-top: 3rem;
+}
+
+.content-hero-copy h1 {
+    max-width: 17ch;
+    margin: 0;
+    font-size: clamp(2.5rem, 8vw, 4.8rem);
+    font-weight: 720;
+    letter-spacing: -0.055em;
+    line-height: 1;
+}
+
+.content-hero-copy > p:last-child {
+    max-width: 46rem;
+    margin: 1.25rem 0 0;
+    color: var(--color-muted);
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    line-height: 1.7;
+}
+
+.launch-directory,
+.guide-cta {
+    padding-block: 4rem;
+    border-top: 1px solid var(--color-line);
+}
+
+.launch-directory--muted,
+.guide-cta {
+    background: var(--color-paper);
+}
+
+.launch-card-grid,
+.guide-link-grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.launch-card,
+.guide-link-grid article,
+.guide-cta article {
+    border: 1px solid var(--color-line);
+    border-radius: 0.65rem;
+    background: var(--color-paper);
+    padding: 1.5rem;
+}
+
+.launch-directory--muted .guide-link-grid article,
+.guide-cta article {
+    background: var(--color-canvas);
+}
+
+.launch-card h3,
+.guide-link-grid h3,
+.guide-cta h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    line-height: 1.2;
+}
+
+.launch-card h3 a,
+.guide-link-grid h3 a {
+    color: var(--color-ink);
+}
+
+.launch-card > p:not(.eyebrow),
+.guide-link-grid p,
+.guide-cta p {
+    color: var(--color-muted);
+    line-height: 1.65;
+}
+
+.text-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--color-forest);
+    font-weight: 750;
+}
+
+.guide-diagram {
+    margin: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 0.65rem;
+    background: var(--color-paper);
+    padding: clamp(1.25rem, 4vw, 2rem);
+    box-shadow: var(--shadow-card);
+}
+
+.guide-diagram h2 {
+    margin-top: 0;
+}
+
+.guide-diagram-track {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    margin: 2rem 0 1.25rem;
+    padding: 0;
+    list-style: none;
+}
+
+.guide-diagram-track::before {
+    position: absolute;
+    top: 1.35rem;
+    bottom: 1.35rem;
+    left: 1.35rem;
+    width: 2px;
+    background: var(--color-moss);
+    content: '';
+}
+
+.guide-diagram-track li {
+    position: relative;
+    display: grid;
+    min-height: 3rem;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.guide-diagram-track span {
+    z-index: 1;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 2px solid var(--color-forest);
+    border-radius: 50%;
+    background: var(--color-paper);
+    color: var(--color-copper);
+    font-size: 0.74rem;
+    font-weight: 800;
+}
+
+.guide-diagram figcaption {
+    color: var(--color-muted);
+    line-height: 1.6;
+}
+
+.link-relationship {
+    margin-left: 0.35rem;
+    color: var(--color-muted);
+    font-size: 0.76rem;
+    text-transform: capitalize;
+}
+
+@media (min-width: 48rem) {
+    .launch-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .guide-link-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .guide-diagram-track {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .guide-diagram-track::before {
+        top: 1.35rem;
+        right: 1.35rem;
+        bottom: auto;
+        left: 1.35rem;
+        width: auto;
+        height: 2px;
+    }
+
+    .guide-diagram-track li {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+    }
+}
+
+@media (min-width: 64rem) {
+    .launch-card-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .guide-link-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+    .header-inner {
+        flex-wrap: wrap;
+        padding-block: 0.65rem;
+    }
+
+    .header-inner nav {
+        width: 100%;
+        justify-content: space-between;
+    }
+}

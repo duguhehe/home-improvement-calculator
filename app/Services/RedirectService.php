@@ -5,18 +5,23 @@ namespace App\Services;
 use App\Models\Calculator;
 use App\Models\Redirect;
 use App\Models\User;
+use App\Services\Seo\SeoLaunchService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class RedirectService
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly SeoLaunchService $seo,
+    ) {}
 
     /** @param array<string, mixed> $data */
     public function save(array $data, User $actor, ?Redirect $redirect = null): Redirect
     {
         $source = $this->normalizePath((string) ($data['source_path'] ?? ''));
-        $destination = $this->normalizePath((string) ($data['destination_path'] ?? ''));
+        $normalizedDestination = $this->normalizePath((string) ($data['destination_path'] ?? ''));
+        $destination = $normalizedDestination === null ? null : $this->canonicalDestination($normalizedDestination);
         $status = (int) ($data['http_status'] ?? 301);
         $active = filter_var($data['is_active'] ?? false, FILTER_VALIDATE_BOOL);
         $errors = [];
@@ -24,7 +29,7 @@ class RedirectService
             $errors['source_path'][] = 'Source must be an internal absolute path without a query or fragment.';
         }
         if ($destination === null) {
-            $errors['destination_path'][] = 'Destination must be an internal absolute path without a query or fragment.';
+            $errors['destination_path'][] = 'Destination must be a current indexable canonical path without a query or fragment.';
         }
         if (! in_array($status, [301, 302, 307, 308], true)) {
             $errors['http_status'][] = 'Redirect status must be 301, 302, 307, or 308.';
@@ -35,7 +40,7 @@ class RedirectService
         if ($source !== null && $this->protectedSource($source)) {
             $errors['source_path'][] = 'This path is reserved by a public, admin, health, preview, or system route.';
         }
-        if ($source !== null && Calculator::query()->where('path', $source)->exists()) {
+        if ($source !== null && Calculator::query()->get(['path'])->contains(fn (Calculator $calculator) => $this->normalizePath($calculator->path) === $source)) {
             $errors['source_path'][] = 'This path belongs to a calculator.';
         }
         if ($source !== null && Redirect::query()->where('source_path', $source)->when($redirect, fn ($query) => $query->where($redirect->getKeyName(), '!=', $redirect->getKey()))->exists()) {
@@ -85,12 +90,22 @@ class RedirectService
         if ($path === '/') {
             return true;
         }
-        foreach (['/admin', '/health', '/up', '/__dev', '/sitemap.xml'] as $prefix) {
+        foreach (['/admin', '/health', '/up', '/__dev', '/sitemap.xml', '/robots.txt'] as $prefix) {
             if ($path === $prefix || str_starts_with($path, $prefix.'/')) {
                 return true;
             }
         }
 
+        if ($this->seo->indexableEntries()->pluck('path')->contains(fn (string $indexablePath) => $this->normalizePath($indexablePath) === $path)) {
+            return true;
+        }
+
         return false;
+    }
+
+    private function canonicalDestination(string $normalizedPath): ?string
+    {
+        return $this->seo->indexableEntries()
+            ->first(fn (array $entry) => $this->normalizePath($entry['path']) === $normalizedPath)['path'] ?? null;
     }
 }

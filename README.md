@@ -1,6 +1,6 @@
 # Home-improvement calculator foundation
 
-This repository is the staged foundation for an English-language website that helps people plan materials, quantities, and costs for home-improvement projects. Stage 1 established the reusable strict TypeScript Calculator Core. Stages 2–5 add Fence Post Spacing, Flooring Box, Drywall Screw, and Paver Base as the four production prototypes. The calculators use versioned `linear_equal_spacing_v1`, `coverage_package_v1`, `fastener_grid_v1`, and `layer_volume_v1` plugins, typed definitions, validated rule data, golden fixtures, and shared renderer boundaries.
+This repository is an English-language website that helps people plan materials, quantities, and costs for home-improvement projects. The launch catalog contains 20 calculators composed from the versioned `linear_equal_spacing_v1`, `coverage_package_v1`, `fastener_grid_v1`, and `layer_volume_v1` families, plus five project hubs and five measurement guides. Strict TypeScript remains the calculation source of truth; Laravel owns SSR, CMS content, projects, and SEO.
 
 ## Required local software
 
@@ -56,15 +56,17 @@ php artisan calculators:validate
 
 When Calculator Core TypeScript, definitions, formulas, or rule seeds change, regenerate the checked-in manifest with `npm run calculators:manifest` and review the versioned catalog/seed migration before deployment. The manifest includes source-file fingerprints; a missing or stale artifact blocks publication. Deploy the matching code, manifest, migrations, and seed data together, then run `php artisan calculators:validate` before opening publication. Do not manually edit the manifest or put executable formulas in CMS records.
 
-The authorized public routes remain:
+The intentional indexable launch surface is:
 
-- `/` — server-rendered public shell
-- `/fence/fence-post-spacing-calculator/` — Fence Post Spacing production prototype
-- `/flooring/flooring-box-calculator/` — Flooring Box production prototype
-- `/drywall/drywall-screw-calculator/` — Drywall Screw production prototype with sourced/custom fastening rules
-- `/pavers/paver-base-calculator/` — Paver Base production prototype with independent compacted, loose, and purchase quantities per layer
+- `/` — server-rendered launch directory
+- 20 canonical calculator routes registered in the code-owned calculator manifest
+- `/fence/`, `/deck/`, `/drywall/`, `/flooring-tile/`, and `/outdoor-materials/` — curated calculator hubs
+- five canonical routes below `/guides/` — substantial measurement and planning guides
+- `/sitemap.xml` and `/robots.txt` — crawl directives generated from the published launch registry
 - `/up` — framework liveness probe
 - `/health` — controlled database/cache readiness checks
+
+After any publishing, metadata, internal-link, redirect, or route change, run `php artisan seo:validate`. It fails closed on launch-count drift, missing metadata, noncanonical paths, orphaned pages, broken CMS links, unsafe redirects, structured-data serialization, and sitemap mismatch.
 
 In `local` and `testing` environments only, `/__dev/calculator-preview` exposes a `noindex` generic shell backed by the Stage 1 dummy golden fixture. It is infrastructure evidence, not a production calculator, and is not registered in production.
 
@@ -78,6 +80,7 @@ npm run format:check
 npm run lint
 npm run typecheck
 php artisan calculators:validate
+php artisan seo:validate
 npm run test
 npm run build
 composer audit

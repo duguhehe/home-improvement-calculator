@@ -16,5 +16,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(CmsPrototypeSeeder::class);
         $this->call(StageEightCalculatorSeeder::class);
+        $this->call(StageNineSeoSeeder::class);
     }
 }

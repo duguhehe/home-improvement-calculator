@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $title.' — '.config('app.name'))
+@section('robots', 'noindex, nofollow, noarchive')
 
 @section('content')
     <section class="error-section">

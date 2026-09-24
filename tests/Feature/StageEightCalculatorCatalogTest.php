@@ -68,13 +68,13 @@ class StageEightCalculatorCatalogTest extends TestCase
         }
     }
 
-    public function test_sitemap_contains_only_the_twenty_public_calculator_urls(): void
+    public function test_stage_nine_sitemap_retains_all_twenty_public_calculator_urls(): void
     {
         $response = $this->get('/sitemap.xml')->assertOk();
         foreach (self::ROUTES as $path) {
             $response->assertSee(rtrim(config('app.url'), '/').$path);
         }
-        $this->assertSame(20, substr_count($response->getContent(), '<url>'));
+        $this->assertSame(31, substr_count($response->getContent(), '<url>'));
         foreach (['/admin/', '/projects/', '/shares/', '/__dev/', '/health'] as $privatePath) {
             $response->assertDontSee($privatePath);
         }
@@ -90,8 +90,9 @@ class StageEightCalculatorCatalogTest extends TestCase
             $this->assertNotSame('', trim($calculator->sources->sole()->citation));
             $this->assertNotSame('', trim($calculator->sources->sole()->version));
             $this->assertGreaterThanOrEqual(1, $calculator->materials->count());
-            $this->assertGreaterThanOrEqual(1, $calculator->internalLinks->count());
-            $this->assertTrue($calculator->internalLinks->every(fn (InternalLink $link) => $link->target instanceof Calculator && $link->target->status === 'published'));
+            $stageEightLinks = $calculator->internalLinks->where('relationship', 'related');
+            $this->assertGreaterThanOrEqual(1, $stageEightLinks->count());
+            $this->assertTrue($stageEightLinks->every(fn (InternalLink $link) => $link->target instanceof Calculator && $link->target->status === 'published'));
         }
     }
 

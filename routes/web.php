@@ -6,21 +6,30 @@ use App\Http\Controllers\Admin\CalculatorPreviewController;
 use App\Http\Controllers\Admin\CalculatorPublicationController;
 use App\Http\Controllers\Admin\CmsResourceController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\GuideController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectShareController;
 use App\Http\Controllers\PublishedCalculatorController;
 use App\Http\Controllers\RedirectController;
+use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\AdminSecurityHeaders;
 use App\Http\Middleware\PrivateProjectHeaders;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::get('/health', HealthController::class)->name('health');
+
+foreach (config('seo.hubs') as $key => $definition) {
+    Route::get($definition['path'], fn (CategoryController $controller) => $controller->show($key))->name("categories.{$key}");
+}
+Route::get('/guides/{guideSlug}/', [GuideController::class, 'show'])
+    ->where('guideSlug', '[a-z0-9-]+')
+    ->name('guides.show');
 
 Route::get('/fence/fence-post-spacing-calculator/', fn (PublishedCalculatorController $controller) => $controller->show('fence_post_spacing'))
     ->name('calculators.fence-post-spacing');
@@ -109,6 +118,7 @@ Route::middleware(AdminSecurityHeaders::class)->group(function () {
 });
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/robots.txt', RobotsController::class)->name('robots');
 
 if (app()->environment(['local', 'testing'])) {
     Route::get('/__dev/calculator-preview', function () {

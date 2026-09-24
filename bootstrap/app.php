@@ -2,6 +2,7 @@
 
 use App\Console\Commands\CreateAdminUser;
 use App\Console\Commands\ValidateCalculators;
+use App\Console\Commands\ValidateSeo;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withCommands([
         CreateAdminUser::class,
         ValidateCalculators::class,
+        ValidateSeo::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn () => route('admin.login'));

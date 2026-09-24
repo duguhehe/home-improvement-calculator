@@ -14,6 +14,7 @@
                 };
                 $value = old($name, $relationDefaults ?? $model?->{$name} ?? ($name === 'status' ? 'draft' : null));
                 if (($field['type'] ?? null) === 'json' && is_array($value)) $value = json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+                if (($field['type'] ?? null) === 'date' && $value instanceof DateTimeInterface) $value = $value->format('Y-m-d');
             @endphp
             <label for="field-{{ $name }}">{{ $field['label'] }}</label>
             @if($name === 'status')

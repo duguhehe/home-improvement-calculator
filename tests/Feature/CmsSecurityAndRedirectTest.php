@@ -28,6 +28,16 @@ class CmsSecurityAndRedirectTest extends TestCase
         $this->assertTrue(collect($errors)->contains(fn (string $error) => str_contains($error, 'unknown root fields')));
         $this->assertTrue(collect($errors)->contains(fn (string $error) => str_contains($error, 'unknown fields')));
         $this->assertTrue(collect($errors)->contains(fn (string $error) => str_contains($error, 'prohibited executable')));
+
+        $diagramErrors = $service->validate([
+            'version' => '1.0.0',
+            'blocks' => [[
+                'type' => 'diagram', 'heading' => 'Unsafe diagram', 'caption' => 'Caption',
+                'variant' => 'executable-map', 'labels' => ['One', 'Two'],
+            ]],
+        ]);
+        $this->assertTrue(collect($diagramErrors)->contains(fn (string $error) => str_contains($error, 'unsupported variant')));
+        $this->assertTrue(collect($diagramErrors)->contains(fn (string $error) => str_contains($error, 'three to six labels')));
     }
 
     public function test_redirects_drop_query_strings_and_reject_external_protected_chain_and_cycle_targets(): void
