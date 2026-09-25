@@ -16,7 +16,7 @@ return [
 
     'consent' => [
         'policy_version' => '1.0.0',
-        'storage_key' => 'calculator_consent_v1',
+        'browser_storage_name' => 'calculator_consent_v1',
         'legal_copy_status' => 'placeholder_pending_owner_and_jurisdiction',
     ],
 

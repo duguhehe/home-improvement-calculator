@@ -9,7 +9,7 @@
     data-consent-root
     data-consent-active="{{ $optionalFeaturesConfigured ? 'true' : 'false' }}"
     data-policy-version="{{ config('monetization.consent.policy_version') }}"
-    data-storage-key="{{ config('monetization.consent.storage_key') }}"
+    data-storage-key="{{ config('monetization.consent.browser_storage_name') }}"
     data-performance-evidence="{{ app()->environment(['local', 'testing']) ? 'true' : 'false' }}"
     data-analytics-mode="{{ config('monetization.analytics.mode') }}"
     data-analytics-endpoint="{{ route('analytics.events') }}"
