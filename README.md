@@ -84,6 +84,9 @@ npm run typecheck
 php artisan calculators:validate
 php artisan seo:validate
 php artisan monetization:validate
+php artisan security:validate
+php artisan accessibility:validate
+php artisan release:validate
 npm run test
 npm run build
 npm run performance:validate

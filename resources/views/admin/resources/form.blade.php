@@ -23,9 +23,9 @@
             @elseif(($field['type'] ?? null) === 'textarea' || ($field['type'] ?? null) === 'json')
                 <textarea id="field-{{ $name }}" name="{{ $name }}" rows="{{ ($field['type'] ?? null) === 'json' ? 12 : 4 }}" @if($errors->has($name)) aria-invalid="true" aria-describedby="error-{{ $name }}" @endif>{{ $value }}</textarea>
             @elseif(($field['type'] ?? null) === 'select')
-                <select id="field-{{ $name }}" name="{{ $name }}">@if(in_array('nullable', $field['rules'] ?? [], true))<option value="">None</option>@endif @foreach($options[$name] as $optionValue => $optionLabel)<option value="{{ $optionValue }}" @selected((string)$value === (string)$optionValue)>{{ $optionLabel }}</option>@endforeach</select>
+                <select id="field-{{ $name }}" name="{{ $name }}" @if($errors->has($name)) aria-invalid="true" aria-describedby="error-{{ $name }}" @endif>@if(in_array('nullable', $field['rules'] ?? [], true))<option value="">None</option>@endif @foreach($options[$name] as $optionValue => $optionLabel)<option value="{{ $optionValue }}" @selected((string)$value === (string)$optionValue)>{{ $optionLabel }}</option>@endforeach</select>
             @elseif(($field['type'] ?? null) === 'multiselect')
-                <select id="field-{{ $name }}" name="{{ $name }}[]" multiple size="6">@foreach($options[$name] as $optionValue => $optionLabel)<option value="{{ $optionValue }}" @selected(in_array((string)$optionValue, array_map('strval', (array)$value), true))>{{ $optionLabel }}</option>@endforeach</select>
+                <select id="field-{{ $name }}" name="{{ $name }}[]" multiple size="6" @if($errors->has($name)) aria-invalid="true" aria-describedby="error-{{ $name }}" @endif>@foreach($options[$name] as $optionValue => $optionLabel)<option value="{{ $optionValue }}" @selected(in_array((string)$optionValue, array_map('strval', (array)$value), true))>{{ $optionLabel }}</option>@endforeach</select>
             @else
                 <input id="field-{{ $name }}" name="{{ $name }}" type="{{ $field['type'] ?? 'text' }}" @if(isset($field['step'])) step="{{ $field['step'] }}" @endif value="{{ $value }}" @if($errors->has($name)) aria-invalid="true" aria-describedby="error-{{ $name }}" @endif>
             @endif

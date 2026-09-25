@@ -11,6 +11,8 @@ declare global {
 
 const analytics = configureAnalyticsAndConsent();
 
+document.querySelector<HTMLElement>('[data-error-summary]')?.focus();
+
 const initializeAlpine = async (): Promise<void> => {
     const { default: runtime } = await import('alpinejs');
     window.Alpine = runtime;

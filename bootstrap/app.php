@@ -2,9 +2,13 @@
 
 use App\Console\Commands\CreateAdminUser;
 use App\Console\Commands\PruneAnalyticsEvents;
+use App\Console\Commands\ValidateAccessibility;
 use App\Console\Commands\ValidateCalculators;
 use App\Console\Commands\ValidateMonetization;
+use App\Console\Commands\ValidateReleaseCandidate;
+use App\Console\Commands\ValidateSecurity;
 use App\Console\Commands\ValidateSeo;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,12 +24,16 @@ return Application::configure(basePath: dirname(__DIR__))
         CreateAdminUser::class,
         PruneAnalyticsEvents::class,
         ValidateCalculators::class,
+        ValidateAccessibility::class,
         ValidateMonetization::class,
+        ValidateReleaseCandidate::class,
+        ValidateSecurity::class,
         ValidateSeo::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->validateCsrfTokens(except: ['analytics/events']);
+        $middleware->web(append: [SecurityHeaders::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

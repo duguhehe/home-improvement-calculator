@@ -2215,10 +2215,13 @@ h3 {
 
 .ad-slot {
     display: grid;
-    min-height: var(--ad-slot-min-height);
     place-items: center;
     color: var(--color-muted);
     text-align: center;
+}
+
+.ad-slot--180 {
+    min-height: 180px;
 }
 
 .admin-filter-form {

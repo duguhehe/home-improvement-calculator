@@ -304,12 +304,14 @@ function mountConsentControl(root: HTMLElement, store: ConsentStore, policyVersi
     const active = root.dataset.consentActive === 'true' && !killSwitch;
     manage.hidden = !active;
     panel.hidden = !active || store.current() !== null;
+    manage.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
     syncCommercialModules(root, store, killSwitch);
 
     const save = (accepted: boolean): void => {
         store.save(consentState(policyVersion, accepted));
         if (!accepted) store.clearNonessentialState();
         panel.hidden = true;
+        manage.setAttribute('aria-expanded', 'false');
         manage.focus();
         syncCommercialModules(root, store, killSwitch);
         document.dispatchEvent(new CustomEvent('calculator:consent-changed'));
@@ -318,6 +320,7 @@ function mountConsentControl(root: HTMLElement, store: ConsentStore, policyVersi
     reject.addEventListener('click', () => save(false));
     manage.addEventListener('click', () => {
         panel.hidden = false;
+        manage.setAttribute('aria-expanded', 'true');
         (store.current()?.analytics ? reject : accept).focus();
     });
 }

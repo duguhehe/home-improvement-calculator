@@ -17,11 +17,11 @@
     data-affiliate-mode="{{ config('monetization.affiliate.mode') }}"
     data-kill-switch="{{ config('monetization.kill_switch') ? 'true' : 'false' }}"
 >
-    <section class="consent-panel" data-consent-panel aria-labelledby="consent-title" hidden>
+    <section class="consent-panel" id="privacy-choices-panel" data-consent-panel role="region" aria-labelledby="consent-title" aria-describedby="consent-description" hidden>
         <div>
             <p class="eyebrow">Privacy choices</p>
             <h2 id="consent-title">Optional analytics and commercial features</h2>
-            <p>Necessary calculator, Project, print, and share features work without optional tracking. Optional analytics stores only allowlisted event categories—never measurements, project contents, free text, tokens, or personal details. Advertising and affiliate integrations remain provider-neutral and disabled unless explicitly configured.</p>
+            <p id="consent-description">Necessary calculator, Project, print, and share features work without optional tracking. Optional analytics stores only allowlisted event categories—never measurements, project contents, free text, tokens, or personal details. Advertising and affiliate integrations remain provider-neutral and disabled unless explicitly configured.</p>
             <p>Final legal wording and jurisdictions are pending product-owner confirmation; the current default is conservative.</p>
         </div>
         <div class="consent-actions" role="group" aria-label="Optional privacy choices">
@@ -29,5 +29,5 @@
             <button type="button" class="button button-secondary" data-consent-reject>Reject optional</button>
         </div>
     </section>
-    <button type="button" class="consent-manage" data-consent-manage @unless($optionalFeaturesConfigured) hidden @endunless>Privacy choices</button>
+    <button type="button" class="consent-manage" data-consent-manage aria-controls="privacy-choices-panel" aria-expanded="false" @unless($optionalFeaturesConfigured) hidden @endunless>Privacy choices</button>
 </div>

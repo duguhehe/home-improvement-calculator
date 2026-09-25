@@ -48,7 +48,7 @@ class StageNineSeoLaunchTest extends TestCase
             $this->assertSame(1, preg_match_all('/<link rel="canonical" href="([^"]+)">/', $html, $canonical), $entry['path']);
             $this->assertSame(1, preg_match_all('/<meta property="og:url" content="[^"]+">/', $html), $entry['path']);
             $this->assertStringContainsString('<meta name="twitter:card" content="summary">', $html);
-            $this->assertSame(1, preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $json), $entry['path']);
+            $this->assertSame(1, preg_match_all('#<script type="application/ld\+json" nonce="[^"]+">(.*?)</script>#s', $html, $json), $entry['path']);
             $document = json_decode(html_entity_decode($json[1][0], ENT_QUOTES | ENT_HTML5), true, flags: JSON_THROW_ON_ERROR);
             $this->assertSame('https://schema.org', $document['@context']);
             $this->assertNotEmpty($document['@graph']);

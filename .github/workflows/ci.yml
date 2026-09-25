@@ -104,6 +104,9 @@ jobs:
             - run: php artisan calculators:validate
             - run: php artisan seo:validate
             - run: php artisan monetization:validate
+            - run: php artisan security:validate
+            - run: php artisan accessibility:validate
+            - run: php artisan release:validate
             - run: npm run test
             - run: npm run build
             - run: npm run performance:validate

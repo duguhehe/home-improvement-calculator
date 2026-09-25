@@ -30,7 +30,7 @@
         <main id="admin-main" class="admin-main" tabindex="-1">
             @if(session('status'))<div class="admin-status" role="status">{{ session('status') }}</div>@endif
             @if($errors->any())
-                <div class="admin-errors" role="alert" tabindex="-1">
+                <div class="admin-errors" role="alert" tabindex="-1" data-error-summary>
                     <h2>Correct the following</h2>
                     <ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
                 </div>

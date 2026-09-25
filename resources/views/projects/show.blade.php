@@ -17,9 +17,9 @@
         </div>
     @endunless
     @if(session('status')) <p role="status" class="project-status">{{ session('status') }}</p> @endif
-    @if($errors->any()) <div class="calculator-error-summary" role="alert" tabindex="-1"><p>Please correct the following:</p><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
+    @if($errors->any()) <div class="calculator-error-summary" role="alert" tabindex="-1" data-error-summary><p>Please correct the following:</p><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
     <div id="project-feedback" data-project-status role="status" aria-live="polite" tabindex="-1"></div>
-    @unless($readOnly)<script type="application/json" id="project-source-selections">{!! json_encode($shopping?->summary_json['sourceSelections'] ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) !!}</script>@endunless
+    @unless($readOnly)<script type="application/json" id="project-source-selections" nonce="{{ Vite::cspNonce() }}">{!! json_encode($shopping?->summary_json['sourceSelections'] ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) !!}</script>@endunless
     <section class="project-panel" aria-labelledby="project-items-title">
         <h2 id="project-items-title">Calculator items</h2>
         @forelse($project->items as $item)

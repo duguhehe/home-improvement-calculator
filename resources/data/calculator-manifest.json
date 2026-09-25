@@ -597,7 +597,7 @@
     "sourceFiles": [
         {
             "path": "resources/js/calculator/analytics.ts",
-            "sha256": "7ad1e3eec6cdedca17bc037e3e3589f65f9eb20e163c15f4a2a3211b12120887"
+            "sha256": "98b48f5b756da4c5b09cf903d8280d6e4055eb4d5d4d648d503ceb6f889d9088"
         },
         {
             "path": "resources/js/calculator/catalog-validator.ts",
@@ -792,5 +792,5 @@
             "sha256": "8f2926159edf0eb44acc2f6cf4379f78dba4aca4bbc0b50be14d87bd5625d244"
         }
     ],
-    "digest": "d9300ca8aae11cedd4b938157d5112f0354c845d21fd96b93c911fd20d3da432"
+    "digest": "838ef541593dca8c2426ad4aed7215a13cf13000c3f6bf3b1fc3da2356fe927e"
 }

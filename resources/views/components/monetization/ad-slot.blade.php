@@ -1,9 +1,8 @@
 @if($placement)
     <aside
-        class="ad-slot"
+        class="ad-slot ad-slot--{{ $placement['minimum_height'] }}"
         data-ad-slot="{{ $name }}"
         data-page-type="{{ $pageType }}"
-        style="--ad-slot-min-height: {{ $placement['minimum_height'] }}px"
         hidden
         aria-label="Advertising test placement"
     >
