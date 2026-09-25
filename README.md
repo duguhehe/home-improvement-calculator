@@ -68,6 +68,8 @@ The intentional indexable launch surface is:
 
 After any publishing, metadata, internal-link, redirect, or route change, run `php artisan seo:validate`. It fails closed on launch-count drift, missing metadata, noncanonical paths, orphaned pages, broken CMS links, unsafe redirects, structured-data serialization, and sitemap mismatch.
 
+Stage 10 adds provider-neutral, consent-aware analytics contracts, commercial-placement controls, aggregate funnel reporting, and safe public-page caching. Every optional integration is disabled by default and remains behind `THIRD_PARTY_KILL_SWITCH`. Validate the versioned event dictionary, destinations, placements, and fail-closed defaults with `php artisan monetization:validate`; validate production asset budgets after `npm run build` with `npm run performance:validate`. No third-party provider is configured in source control.
+
 In `local` and `testing` environments only, `/__dev/calculator-preview` exposes a `noindex` generic shell backed by the Stage 1 dummy golden fixture. It is infrastructure evidence, not a production calculator, and is not registered in production.
 
 ## Quality checks
@@ -81,8 +83,10 @@ npm run lint
 npm run typecheck
 php artisan calculators:validate
 php artisan seo:validate
+php artisan monetization:validate
 npm run test
 npm run build
+npm run performance:validate
 composer audit
 npm audit --audit-level=high
 ```

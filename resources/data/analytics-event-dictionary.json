@@ -1,0 +1,164 @@
+{
+    "dictionaryVersion": "1.0.0",
+    "maxPayloadBytes": 2048,
+    "forbiddenFields": [
+        "rawInput",
+        "measurements",
+        "result",
+        "projectName",
+        "freeText",
+        "shareToken",
+        "ownerToken",
+        "email",
+        "address",
+        "ip",
+        "referrer",
+        "storage",
+        "projectId",
+        "userId",
+        "payload"
+    ],
+    "fieldTypes": {
+        "calculatorKey": "stable_key",
+        "formulaVersion": "semantic_version",
+        "unitSystem": "unit_system",
+        "validationErrorCodes": "stable_key_array",
+        "referrerGroup": "referrer_group",
+        "pageCategory": "stable_key",
+        "performanceBucket": "performance_bucket",
+        "destinationKey": "stable_key",
+        "targetKey": "stable_key"
+    },
+    "events": {
+        "calculator_view": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Measure non-identifying calculator discovery.",
+            "allowedFields": ["calculatorKey", "formulaVersion", "referrerGroup", "pageCategory", "performanceBucket"],
+            "requiredFields": ["calculatorKey"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        },
+        "calculation_started": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Measure calculator task starts without storing entered measurements.",
+            "allowedFields": ["calculatorKey", "formulaVersion", "unitSystem", "pageCategory"],
+            "requiredFields": ["calculatorKey", "unitSystem"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        },
+        "calculation_succeeded": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Measure completed estimates without storing result values.",
+            "allowedFields": ["calculatorKey", "formulaVersion", "unitSystem", "pageCategory", "performanceBucket"],
+            "requiredFields": ["calculatorKey", "unitSystem"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        },
+        "calculation_validation_failed": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Identify validation friction through stable error codes only.",
+            "allowedFields": ["calculatorKey", "formulaVersion", "unitSystem", "validationErrorCodes", "pageCategory"],
+            "requiredFields": ["calculatorKey", "unitSystem", "validationErrorCodes"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        },
+        "unit_system_changed": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Measure use of Imperial and Metric controls.",
+            "allowedFields": ["calculatorKey", "unitSystem", "pageCategory"],
+            "requiredFields": ["calculatorKey", "unitSystem"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        },
+        "advanced_options_opened": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Measure discovery of advanced controls without recording their values.",
+            "allowedFields": ["calculatorKey", "pageCategory"],
+            "requiredFields": ["calculatorKey"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        },
+        "result_printed": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Measure use of print actions without recording project data.",
+            "allowedFields": ["calculatorKey", "pageCategory"],
+            "requiredFields": ["pageCategory"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        },
+        "result_shared": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Measure successful share creation without recording share identifiers.",
+            "allowedFields": ["calculatorKey", "pageCategory"],
+            "requiredFields": ["pageCategory"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        },
+        "project_item_added": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Measure calculator-to-project conversion without recording project identity.",
+            "allowedFields": ["calculatorKey", "pageCategory"],
+            "requiredFields": ["calculatorKey", "pageCategory"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        },
+        "shopping_list_viewed": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Measure shopping-list workflow use without recording materials or prices.",
+            "allowedFields": ["pageCategory"],
+            "requiredFields": ["pageCategory"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        },
+        "affiliate_link_clicked": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Measure approved commercial-link clicks without identifiers or measurements.",
+            "allowedFields": ["destinationKey", "pageCategory"],
+            "requiredFields": ["destinationKey", "pageCategory"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        },
+        "guide_clicked": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Measure navigation to a guide using a stable target key.",
+            "allowedFields": ["targetKey", "pageCategory"],
+            "requiredFields": ["targetKey", "pageCategory"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        },
+        "related_calculator_clicked": {
+            "schemaVersion": "1.0.0",
+            "purpose": "Measure navigation between related calculators using stable keys.",
+            "allowedFields": ["calculatorKey", "targetKey", "pageCategory"],
+            "requiredFields": ["targetKey", "pageCategory"],
+            "consentCategory": "analytics",
+            "retentionClassification": "aggregate_90_days",
+            "ownership": "client",
+            "samplingRate": 1
+        }
+    }
+}

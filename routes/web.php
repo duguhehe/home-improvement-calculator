@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AnalyticsDashboardController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CalculatorPreviewController;
 use App\Http\Controllers\Admin\CalculatorPublicationController;
 use App\Http\Controllers\Admin\CmsResourceController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\AnalyticsEventController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\HealthController;
@@ -17,18 +19,20 @@ use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\AdminSecurityHeaders;
+use App\Http\Middleware\CachePublicPage;
 use App\Http\Middleware\PrivateProjectHeaders;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', HomeController::class)->name('home');
+Route::get('/', HomeController::class)->middleware(CachePublicPage::class)->name('home');
 
 Route::get('/health', HealthController::class)->name('health');
 
 foreach (config('seo.hubs') as $key => $definition) {
-    Route::get($definition['path'], fn (CategoryController $controller) => $controller->show($key))->name("categories.{$key}");
+    Route::get($definition['path'], fn (CategoryController $controller) => $controller->show($key))->middleware(CachePublicPage::class)->name("categories.{$key}");
 }
 Route::get('/guides/{guideSlug}/', [GuideController::class, 'show'])
     ->where('guideSlug', '[a-z0-9-]+')
+    ->middleware(CachePublicPage::class)
     ->name('guides.show');
 
 Route::get('/fence/fence-post-spacing-calculator/', fn (PublishedCalculatorController $controller) => $controller->show('fence_post_spacing'))
@@ -99,6 +103,8 @@ Route::middleware(AdminSecurityHeaders::class)->group(function () {
         Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
         Route::get('/audit-logs/{auditLog}', [AuditLogController::class, 'show'])->name('audit-logs.show');
+        Route::get('/analytics', [AnalyticsDashboardController::class, 'index'])->name('analytics.index');
+        Route::get('/analytics/export', [AnalyticsDashboardController::class, 'export'])->name('analytics.export');
         Route::get('/calculators/{calculator}/preview', CalculatorPreviewController::class)->name('calculators.preview');
         Route::post('/calculators/{calculator}/publish', [CalculatorPublicationController::class, 'publish'])->name('calculators.publish');
         Route::post('/calculators/{calculator}/unpublish', [CalculatorPublicationController::class, 'unpublish'])->name('calculators.unpublish');
@@ -117,8 +123,9 @@ Route::middleware(AdminSecurityHeaders::class)->group(function () {
     });
 });
 
-Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
-Route::get('/robots.txt', RobotsController::class)->name('robots');
+Route::post('/analytics/events', AnalyticsEventController::class)->middleware('throttle:analytics-ingest')->name('analytics.events');
+Route::get('/sitemap.xml', SitemapController::class)->middleware(CachePublicPage::class)->name('sitemap');
+Route::get('/robots.txt', RobotsController::class)->middleware(CachePublicPage::class)->name('robots');
 
 if (app()->environment(['local', 'testing'])) {
     Route::get('/__dev/calculator-preview', function () {
@@ -126,6 +133,12 @@ if (app()->environment(['local', 'testing'])) {
             ->view('dev.calculator-preview')
             ->header('X-Robots-Tag', 'noindex, nofollow, noarchive');
     })->name('dev.calculator-preview');
+    Route::get('/__dev/monetization-preview', function () {
+        return response()
+            ->view('dev.monetization-preview')
+            ->header('X-Robots-Tag', 'noindex, nofollow, noarchive')
+            ->header('Cache-Control', 'no-store, private');
+    })->name('dev.monetization-preview');
 }
 
 Route::fallback(RedirectController::class);

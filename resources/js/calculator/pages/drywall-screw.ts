@@ -556,6 +556,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         trackAllowedCalculatorEvent(analytics, DRYWALL_SCREW_DEFINITION.analyticsEvents, {
             name: 'calculation_started',
             calculatorKey: DRYWALL_SCREW_DEFINITION.key,
+            payload: { unitSystem },
         });
         const lengthUnit = unitSystem === 'imperial' ? 'in' : 'mm';
         const areaUnit = unitSystem === 'imperial' ? 'ft2' : 'm2';
@@ -607,6 +608,10 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
             trackAllowedCalculatorEvent(analytics, DRYWALL_SCREW_DEFINITION.analyticsEvents, {
                 name: 'calculation_validation_failed',
                 calculatorKey: DRYWALL_SCREW_DEFINITION.key,
+                payload: {
+                    unitSystem,
+                    validationErrorCodes: [...new Set(execution.result.errors.map((error) => error.code))],
+                },
             });
             return;
         }
@@ -616,6 +621,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         trackAllowedCalculatorEvent(analytics, DRYWALL_SCREW_DEFINITION.analyticsEvents, {
             name: 'calculation_succeeded',
             calculatorKey: DRYWALL_SCREW_DEFINITION.key,
+            payload: { unitSystem },
         });
     });
 

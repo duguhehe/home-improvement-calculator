@@ -10,6 +10,8 @@
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "lint": "eslint . --max-warnings=0",
+        "performance:validate": "node scripts/validate-performance.mjs",
+        "performance:collect": "node scripts/collect-performance-evidence.mjs",
         "test": "vitest run",
         "test:watch": "vitest",
         "typecheck": "tsc --noEmit"

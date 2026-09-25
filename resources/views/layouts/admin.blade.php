@@ -23,6 +23,7 @@
                 @foreach(app(App\Services\AdminResourceRegistry::class)->navigation() as $key => $label)
                     <a href="{{ route('admin.resources.index', $key) }}">{{ $label }}</a>
                 @endforeach
+                <a href="{{ route('admin.analytics.index') }}">Aggregate funnel</a>
                 <a href="{{ route('admin.audit-logs.index') }}">Audit log</a>
             </nav>
         @endauth

@@ -99,9 +99,13 @@ jobs:
             - run: npm run format:check
             - run: npm run lint
             - run: npm run typecheck
+            - run: npm run calculators:manifest
+            - run: npm run calculators:validate
             - run: php artisan calculators:validate
             - run: php artisan seo:validate
+            - run: php artisan monetization:validate
             - run: npm run test
             - run: npm run build
+            - run: npm run performance:validate
             - run: composer audit --no-interaction
             - run: npm audit --audit-level=high

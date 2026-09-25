@@ -498,6 +498,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         trackAllowedCalculatorEvent(analytics, FENCE_POST_SPACING_DEFINITION.analyticsEvents, {
             name: 'calculation_started',
             calculatorKey: FENCE_POST_SPACING_DEFINITION.key,
+            payload: { unitSystem },
         });
         const inputs = rawInput(form, segmentList, unitSystem);
         const execution = engine.calculate(FENCE_POST_SPACING_DEFINITION.key, inputs, unitSystem);
@@ -507,6 +508,10 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
             trackAllowedCalculatorEvent(analytics, FENCE_POST_SPACING_DEFINITION.analyticsEvents, {
                 name: 'calculation_validation_failed',
                 calculatorKey: FENCE_POST_SPACING_DEFINITION.key,
+                payload: {
+                    unitSystem,
+                    validationErrorCodes: [...new Set(execution.result.errors.map((error) => error.code))],
+                },
             });
             return;
         }
@@ -516,6 +521,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         trackAllowedCalculatorEvent(analytics, FENCE_POST_SPACING_DEFINITION.analyticsEvents, {
             name: 'calculation_succeeded',
             calculatorKey: FENCE_POST_SPACING_DEFINITION.key,
+            payload: { unitSystem },
         });
     });
 

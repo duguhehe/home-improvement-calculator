@@ -4,9 +4,18 @@ namespace App\Providers;
 
 use App\Models\AuditLog;
 use App\Models\Calculator;
+use App\Models\CalculatorCategory;
+use App\Models\CalculatorRuleSet;
+use App\Models\Guide;
+use App\Models\InternalLink;
+use App\Models\Material;
+use App\Models\MaterialPackage;
+use App\Models\Redirect;
+use App\Models\Source;
 use App\Models\User;
 use App\Policies\AuditLogPolicy;
 use App\Policies\CalculatorPolicy;
+use App\Services\PublicPageCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -46,5 +55,23 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('share-exchange', fn (Request $request) => Limit::perMinute(8)->by(
             $request->ip().'|'.(string) $request->route('share'),
         ));
+        RateLimiter::for('analytics-ingest', fn (Request $request) => Limit::perMinute(60)->by(
+            hash('sha256', (string) $request->ip()),
+        ));
+
+        foreach ([
+            Calculator::class,
+            CalculatorCategory::class,
+            CalculatorRuleSet::class,
+            Guide::class,
+            InternalLink::class,
+            Material::class,
+            MaterialPackage::class,
+            Redirect::class,
+            Source::class,
+        ] as $model) {
+            $model::saved(fn () => app(PublicPageCache::class)->invalidate());
+            $model::deleted(fn () => app(PublicPageCache::class)->invalidate());
+        }
     }
 }

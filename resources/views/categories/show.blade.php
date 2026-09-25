@@ -5,6 +5,7 @@
 @section('canonical', rtrim(config('app.url'), '/').$path)
 @section('og_title', $hub->seo_title)
 @section('og_description', $hub->meta_description)
+@section('page_category', 'hub')
 @push('structured_data')<x-seo.structured-data :data="$structuredData" />@endpush
 
 @section('content')
@@ -15,4 +16,5 @@
     <x-cms.structured-content :content="$hub->content_json" />
 
     <section class="guide-cta"><div class="shell"><article><p class="eyebrow">Measure before estimating</p><h2>{{ $guide->title }}</h2><p>{{ $guide->excerpt }}</p><a class="button" href="{{ $guide->path }}">Read the measurement guide</a></article></div></section>
+    <div class="shell"><x-monetization.ad-slot name="hub_content_end" page-type="hub" /></div>
 @endsection

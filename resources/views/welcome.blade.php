@@ -5,6 +5,7 @@
 @section('canonical', rtrim(config('app.url'), '/').'/')
 @section('og_title', config('seo.home.title'))
 @section('og_description', config('seo.home.description'))
+@section('page_category', 'home')
 @push('structured_data')<x-seo.structured-data :data="$structuredData" />@endpush
 
 @section('content')

@@ -9,6 +9,7 @@ import {
     type ProjectItemSnapshotV1,
 } from './snapshot.ts';
 import { postJson } from './http.ts';
+import { trackProductEvent } from '../calculator/analytics.ts';
 
 type EditState = Readonly<{
     currentSnapshotId: string;
@@ -56,6 +57,25 @@ export function restoreSessionForm(
 }
 
 export function appendProjectResultAction(
+    root: HTMLElement,
+    resultHost: HTMLElement,
+    definition: CalculatorDefinition,
+    rawInput: RawCalculatorInput,
+    unitSystem: UnitSystem,
+    execution: CalculatorExecution,
+): void {
+    if (!execution.result.ok) return;
+    const generation = String(Number(resultHost.dataset.projectActionGeneration ?? '0') + 1);
+    resultHost.dataset.projectActionGeneration = generation;
+    requestAnimationFrame(() => {
+        window.setTimeout(() => {
+            if (!resultHost.isConnected || resultHost.dataset.projectActionGeneration !== generation) return;
+            mountProjectResultAction(root, resultHost, definition, rawInput, unitSystem, execution);
+        }, 0);
+    });
+}
+
+function mountProjectResultAction(
     root: HTMLElement,
     resultHost: HTMLElement,
     definition: CalculatorDefinition,
@@ -195,6 +215,11 @@ export function appendProjectResultAction(
                 }),
             )
             .then(({ projectUrl }) => {
+                trackProductEvent({
+                    name: 'project_item_added',
+                    calculatorKey: definition.key,
+                    payload: { pageCategory: 'calculator' },
+                });
                 window.location.href = projectUrl;
             })
             .catch((error: unknown) => {

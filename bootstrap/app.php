@@ -1,7 +1,9 @@
 <?php
 
 use App\Console\Commands\CreateAdminUser;
+use App\Console\Commands\PruneAnalyticsEvents;
 use App\Console\Commands\ValidateCalculators;
+use App\Console\Commands\ValidateMonetization;
 use App\Console\Commands\ValidateSeo;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,11 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([
         CreateAdminUser::class,
+        PruneAnalyticsEvents::class,
         ValidateCalculators::class,
+        ValidateMonetization::class,
         ValidateSeo::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
+        $middleware->validateCsrfTokens(except: ['analytics/events']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

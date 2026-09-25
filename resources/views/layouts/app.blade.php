@@ -33,7 +33,7 @@
             @vite(['resources/css/app.css', 'resources/js/app.ts'])
         @endif
     </head>
-    <body class="min-h-screen bg-canvas text-ink antialiased">
+    <body class="min-h-screen bg-canvas text-ink antialiased" data-page-category="@yield('page_category', 'public')">
         <a class="skip-link" href="#main-content">Skip to content</a>
 
         <div class="site-frame">
@@ -71,5 +71,6 @@
                 </div>
             </footer>
         </div>
+        <x-monetization.consent />
     </body>
 </html>

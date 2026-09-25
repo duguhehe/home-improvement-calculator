@@ -75,7 +75,7 @@ class SeoLaunchService
     }
 
     /** @param list<string>|null $relationships
-     * @return Collection<int, array{relationship: string, anchor: string, path: string}>
+     * @return Collection<int, array{relationship: string, anchor: string, path: string, target_key: string}>
      */
     public function linksFor(Model $source, ?array $relationships = null): Collection
     {
@@ -90,7 +90,14 @@ class SeoLaunchService
             ->map(function (InternalLink $link): ?array {
                 $path = $link->target instanceof Model ? $this->targetPath($link->target) : null;
 
-                return $path === null ? null : ['relationship' => $link->relationship, 'anchor' => $link->anchor_text, 'path' => $path];
+                $targetKey = $link->target instanceof Model ? $link->target->getAttribute('key') : null;
+
+                return $path === null || ! is_string($targetKey) ? null : [
+                    'relationship' => $link->relationship,
+                    'anchor' => $link->anchor_text,
+                    'path' => $path,
+                    'target_key' => $targetKey,
+                ];
             })
             ->filter()
             ->values();

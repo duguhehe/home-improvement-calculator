@@ -668,6 +668,16 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
     layout.append(formCard, result);
     root.replaceChildren(layout);
 
+    root.querySelectorAll<HTMLDetailsElement>('details.paver-layer-advanced').forEach((details) => {
+        details.addEventListener('toggle', () => {
+            if (!details.open) return;
+            trackAllowedCalculatorEvent(analytics, PAVER_BASE_DEFINITION.analyticsEvents, {
+                name: 'advanced_options_opened',
+                calculatorKey: PAVER_BASE_DEFINITION.key,
+            });
+        });
+    });
+
     const restore = (snapshot: { rawInput: Record<string, unknown>; unitSystem: UnitSystem }): void => {
         const raw = snapshot.rawInput;
         unitSystem = snapshot.unitSystem;
@@ -731,6 +741,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         trackAllowedCalculatorEvent(analytics, PAVER_BASE_DEFINITION.analyticsEvents, {
             name: 'unit_system_changed',
             calculatorKey: PAVER_BASE_DEFINITION.key,
+            payload: { unitSystem: next },
         });
     });
 
@@ -740,6 +751,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         trackAllowedCalculatorEvent(analytics, PAVER_BASE_DEFINITION.analyticsEvents, {
             name: 'calculation_started',
             calculatorKey: PAVER_BASE_DEFINITION.key,
+            payload: { unitSystem },
         });
         const rawInput = {
             project_type: project.select.value,
@@ -754,6 +766,10 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
             trackAllowedCalculatorEvent(analytics, PAVER_BASE_DEFINITION.analyticsEvents, {
                 name: 'calculation_validation_failed',
                 calculatorKey: PAVER_BASE_DEFINITION.key,
+                payload: {
+                    unitSystem,
+                    validationErrorCodes: [...new Set(execution.result.errors.map((error) => error.code))],
+                },
             });
             return;
         }
@@ -762,6 +778,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         trackAllowedCalculatorEvent(analytics, PAVER_BASE_DEFINITION.analyticsEvents, {
             name: 'calculation_succeeded',
             calculatorKey: PAVER_BASE_DEFINITION.key,
+            payload: { unitSystem },
         });
     });
 }

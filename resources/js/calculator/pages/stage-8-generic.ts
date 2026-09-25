@@ -1,9 +1,12 @@
-import type { UnitSystem } from '../contracts.ts';
-import { CALCULATOR_DEFINITIONS } from '../catalog.ts';
+import type { CalculationResult, UnitSystem } from '../contracts.ts';
+import { STAGE8_CALCULATOR_DEFINITIONS } from '../definitions/stage-8-launch.ts';
 import type { CalculatorDefinition, FieldDefinition, MeasurementFieldDefinition } from '../definition.ts';
-import { createCalculatorEngine } from '../create-engine.ts';
+import { CalculatorEngine, type CalculatorExecution } from '../engine.ts';
+import type { FormulaPlugin } from '../plugin.ts';
+import { DefinitionRegistry, FormulaRegistry } from '../registry.ts';
 import { clearErrors, element, fieldError, inputHelp, showErrors } from '../ui/calculator-dom.ts';
-import { appendMetricSections, appendResultDetails } from '../ui/result-dom.ts';
+import { appendResultDetails } from '../ui/result-dom.ts';
+import type { CalculatorResultViewModel } from '../result-view-model.ts';
 import { convertUnit, getUnitDefinition } from '../units.ts';
 import { parseFiniteDecimal, type RawCalculatorInput } from '../validation.ts';
 import {
@@ -12,6 +15,11 @@ import {
     restoreSessionForm,
 } from '../../project/calculator-action.ts';
 import { formatMoney } from '../purchasing.ts';
+import {
+    DISABLED_CALCULATOR_ANALYTICS,
+    trackAllowedCalculatorEvent,
+    type CalculatorAnalyticsAdapter,
+} from '../analytics.ts';
 
 const STAGE8_KEYS = new Set([
     'fence_post_concrete',
@@ -37,6 +45,97 @@ type ControlRecord = Readonly<{
     input: HTMLInputElement | HTMLSelectElement;
     unit?: HTMLSelectElement;
 }>;
+
+type PrimaryResultShell = Readonly<{
+    title: HTMLHeadingElement;
+    sections: ReadonlyMap<
+        string,
+        Readonly<{
+            root: HTMLElement;
+            metrics: ReadonlyMap<string, Readonly<{ row: HTMLElement; label: HTMLElement; value: HTMLElement }>>;
+        }>
+    >;
+    secondary: HTMLElement;
+}>;
+
+async function loadFormulaPlugin(definition: CalculatorDefinition): Promise<FormulaPlugin> {
+    switch (definition.formula.key) {
+        case 'linear_equal_spacing_v1':
+            return (await import('../formulas/linear-equal-spacing-v1.ts')).LINEAR_EQUAL_SPACING_FORMULA;
+        case 'coverage_package_v1':
+            return (await import('../formulas/coverage-package-v1.ts')).COVERAGE_PACKAGE_FORMULA;
+        case 'fastener_grid_v1':
+            return (await import('../formulas/fastener-grid-v1.ts')).FASTENER_GRID_FORMULA;
+        case 'layer_volume_v1':
+            return (await import('../formulas/layer-volume-v1.ts')).LAYER_VOLUME_FORMULA;
+        default:
+            throw new Error(`Unsupported Stage 8 formula plugin: ${definition.formula.key}`);
+    }
+}
+
+function createStage8Engine(definition: CalculatorDefinition, plugin: FormulaPlugin): CalculatorEngine {
+    const definitions = new DefinitionRegistry();
+    const formulas = new FormulaRegistry();
+    definitions.register(definition);
+    formulas.register(plugin);
+    return new CalculatorEngine(definitions, formulas);
+}
+
+function createPrimaryResultShell(result: HTMLElement, definition: CalculatorDefinition): PrimaryResultShell {
+    const title = element('h2');
+    const sections = new Map<
+        string,
+        Readonly<{
+            root: HTMLElement;
+            metrics: ReadonlyMap<string, Readonly<{ row: HTMLElement; label: HTMLElement; value: HTMLElement }>>;
+        }>
+    >();
+    const fragment = document.createDocumentFragment();
+    fragment.append(title);
+    for (const definitionSection of definition.renderer.sections) {
+        const root = element('section', 'calculator-result-section');
+        root.hidden = true;
+        const heading = element('h3');
+        heading.textContent = definitionSection.title;
+        root.append(heading);
+        const metrics = new Map<string, Readonly<{ row: HTMLElement; label: HTMLElement; value: HTMLElement }>>();
+        for (const key of definitionSection.metricKeys) {
+            const row = element('p', 'calculator-result-metric');
+            row.hidden = true;
+            const label = element('span');
+            const value = element('strong');
+            row.append(label, value);
+            root.append(row);
+            metrics.set(key, { row, label, value });
+        }
+        sections.set(definitionSection.key, { root, metrics });
+        fragment.append(root);
+    }
+    const secondary = element('div');
+    secondary.dataset.secondaryResultContent = '';
+    fragment.append(secondary);
+    result.append(fragment);
+    return { title, sections, secondary };
+}
+
+function renderPrimaryResult(shell: PrimaryResultShell, viewModel: CalculatorResultViewModel): void {
+    shell.title.textContent = `${viewModel.statusMessage} This is an estimate.`;
+    const sections = new Map(viewModel.sections.map((section) => [section.key, section]));
+    for (const [key, mountedSection] of shell.sections) {
+        const section = sections.get(key);
+        mountedSection.root.hidden = !section;
+        const metrics = new Map(section?.metrics.map((metric) => [metric.key, metric]) ?? []);
+        for (const [metricKey, mountedMetric] of mountedSection.metrics) {
+            const metric = metrics.get(metricKey);
+            mountedMetric.row.hidden = !metric;
+            if (metric) {
+                mountedMetric.label.textContent = metric.label;
+                mountedMetric.value.textContent = `${metric.value} ${metric.unit}`.trim();
+            }
+        }
+    }
+    shell.secondary.replaceChildren();
+}
 
 function fieldControl(
     field: FieldDefinition,
@@ -128,10 +227,7 @@ function restore(
     }
 }
 
-function renderShopping(
-    container: HTMLElement,
-    shopping: ReturnType<ReturnType<typeof createCalculatorEngine>['calculate']>['result']['shoppingList'],
-): void {
+function renderShopping(container: HTMLElement, shopping: CalculationResult['shoppingList']): void {
     if (shopping.length === 0) return;
     const section = element('section', 'calculator-result-section');
     const heading = element('h3');
@@ -150,8 +246,13 @@ function renderShopping(
     container.append(section);
 }
 
-function mount(root: HTMLElement, definition: CalculatorDefinition): void {
-    const engine = createCalculatorEngine();
+function mount(
+    root: HTMLElement,
+    definition: CalculatorDefinition,
+    plugin: FormulaPlugin,
+    analytics: CalculatorAnalyticsAdapter,
+): void {
+    const engine = createStage8Engine(definition, plugin);
     let unitSystem = definition.defaultUnitSystem;
     root.replaceChildren();
     const grid = element('div', 'flooring-calculator-grid');
@@ -199,6 +300,7 @@ function mount(root: HTMLElement, definition: CalculatorDefinition): void {
     result.hidden = true;
     result.setAttribute('aria-live', 'polite');
     result.setAttribute('aria-atomic', 'true');
+    const resultShell = createPrimaryResultShell(result, definition);
     grid.append(card, result);
     root.append(grid);
 
@@ -220,28 +322,76 @@ function mount(root: HTMLElement, definition: CalculatorDefinition): void {
     };
     radios.forEach((radio) =>
         radio.addEventListener('change', () => {
-            if (radio.checked) switchUnit(radio.value as UnitSystem, true);
+            if (radio.checked) {
+                const next = radio.value as UnitSystem;
+                switchUnit(next, true);
+                trackAllowedCalculatorEvent(analytics, definition.analyticsEvents, {
+                    name: 'unit_system_changed',
+                    calculatorKey: definition.key,
+                    payload: { unitSystem: next },
+                });
+            }
         }),
     );
+    let preparedCalculation:
+        Readonly<{ signature: string; input: RawCalculatorInput; execution: CalculatorExecution }> | undefined;
+    const calculationSignature = (input: RawCalculatorInput): string => JSON.stringify([unitSystem, input]);
+    const prepareCalculation = (): void => {
+        const input = rawInput(records);
+        const signature = calculationSignature(input);
+        if (preparedCalculation?.signature === signature) return;
+        preparedCalculation = {
+            signature,
+            input,
+            execution: engine.calculate(definition.key, input, unitSystem),
+        };
+    };
+    form.addEventListener('change', prepareCalculation);
     form.addEventListener('submit', (event) => {
         event.preventDefault();
+        const generation = String(Number(result.dataset.secondaryContentGeneration ?? '0') + 1);
+        result.dataset.secondaryContentGeneration = generation;
         clearErrors(form, summary);
+        trackAllowedCalculatorEvent(analytics, definition.analyticsEvents, {
+            name: 'calculation_started',
+            calculatorKey: definition.key,
+            payload: { unitSystem },
+        });
         const input = rawInput(records);
-        const execution = engine.calculate(definition.key, input, unitSystem);
+        const signature = calculationSignature(input);
+        const execution =
+            preparedCalculation?.signature === signature
+                ? preparedCalculation.execution
+                : engine.calculate(definition.key, input, unitSystem);
+        preparedCalculation = { signature, input, execution };
         if (!execution.result.ok) {
             showErrors(form, summary, execution.result.errors, submit.id);
             result.hidden = true;
+            trackAllowedCalculatorEvent(analytics, definition.analyticsEvents, {
+                name: 'calculation_validation_failed',
+                calculatorKey: definition.key,
+                payload: {
+                    unitSystem,
+                    validationErrorCodes: [...new Set(execution.result.errors.map((error) => error.code))],
+                },
+            });
             return;
         }
-        result.replaceChildren();
-        const title = element('h2');
-        title.textContent = `${execution.viewModel.statusMessage} This is an estimate.`;
-        result.append(title);
-        appendMetricSections(result, execution.viewModel);
-        renderShopping(result, execution.result.shoppingList);
-        appendResultDetails(result, execution.viewModel);
-        appendProjectResultAction(root, result, definition, input, unitSystem, execution);
+        renderPrimaryResult(resultShell, execution.viewModel);
         result.hidden = false;
+        requestAnimationFrame(() => {
+            window.setTimeout(() => {
+                if (!result.isConnected || result.dataset.secondaryContentGeneration !== generation) return;
+                renderShopping(resultShell.secondary, execution.result.shoppingList);
+                appendResultDetails(resultShell.secondary, execution.viewModel);
+                appendProjectResultAction(root, resultShell.secondary, definition, input, unitSystem, execution);
+            }, 0);
+        });
+        trackAllowedCalculatorEvent(analytics, definition.analyticsEvents, {
+            name: 'calculation_succeeded',
+            calculatorKey: definition.key,
+            payload: { unitSystem },
+        });
     });
     const applyRestore = (snapshot: Readonly<{ rawInput: RawCalculatorInput; unitSystem: UnitSystem }>) =>
         restore(records, snapshot, switchUnit);
@@ -260,13 +410,23 @@ function mount(root: HTMLElement, definition: CalculatorDefinition): void {
             submit.disabled = false;
             submit.removeAttribute('aria-busy');
         });
+    trackAllowedCalculatorEvent(analytics, definition.analyticsEvents, {
+        name: 'calculator_view',
+        calculatorKey: definition.key,
+    });
 }
 
-export function mountStage8Calculators(): void {
-    document.querySelectorAll<HTMLElement>('[data-calculator-key]').forEach((root) => {
-        const key = root.dataset.calculatorKey;
-        if (!key || !STAGE8_KEYS.has(key)) return;
-        const definition = CALCULATOR_DEFINITIONS.find((candidate) => candidate.key === key);
-        if (definition) mount(root, definition);
-    });
+export async function mountStage8Calculators(
+    analytics: CalculatorAnalyticsAdapter = DISABLED_CALCULATOR_ANALYTICS,
+): Promise<void> {
+    await Promise.all(
+        [...document.querySelectorAll<HTMLElement>('[data-calculator-key]')].map(async (root) => {
+            const key = root.dataset.calculatorKey;
+            if (!key || !STAGE8_KEYS.has(key)) return;
+            const definition = STAGE8_CALCULATOR_DEFINITIONS.find((candidate) => candidate.key === key);
+            if (!definition) return;
+            const plugin = await loadFormulaPlugin(definition);
+            mount(root, definition, plugin, analytics);
+        }),
+    );
 }

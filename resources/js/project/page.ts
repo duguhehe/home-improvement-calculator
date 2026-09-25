@@ -3,6 +3,7 @@ import { parseProjectSnapshot } from './snapshot.ts';
 import { consolidateProjectShopping, type MaterialSelection, type ProjectShoppingSource } from './shopping.ts';
 import { postJson } from './http.ts';
 import { parseMoneyToMinorUnits } from '../calculator/purchasing.ts';
+import { trackProductEvent } from '../calculator/analytics.ts';
 
 type SnapshotResponse = Readonly<{ currentSnapshotId: string; snapshot: ProjectItemSnapshotV1 }>;
 
@@ -38,6 +39,7 @@ export function mountProjectPage(): void {
     root.querySelector<HTMLButtonElement>('[data-create-share]')?.addEventListener('click', () => {
         void postJson<{ url: string }>(root.dataset.shareUrl ?? '', {})
             .then(({ url }) => {
+                trackProductEvent({ name: 'result_shared', payload: { pageCategory: 'project' } });
                 const host = root.querySelector<HTMLElement>('[data-share-result]');
                 if (!host) return;
                 host.replaceChildren();
@@ -62,6 +64,9 @@ export function mountProjectPage(): void {
                 .catch((error: unknown) => setStatus(String(error)));
         }),
     );
+    root.querySelector<HTMLAnchorElement>('[data-print-project]')?.addEventListener('click', () => {
+        trackProductEvent({ name: 'result_printed', payload: { pageCategory: 'project' } });
+    });
 }
 
 async function refreshShopping(root: HTMLElement, setStatus: (message: string) => void): Promise<void> {
@@ -187,6 +192,7 @@ async function refreshShopping(root: HTMLElement, setStatus: (message: string) =
             }
         });
         setStatus(`Review ${sources.length} saved item(s), then save the new shopping version.`);
+        trackProductEvent({ name: 'shopping_list_viewed', payload: { pageCategory: 'project' } });
     } catch (error) {
         setStatus(String(error));
     }

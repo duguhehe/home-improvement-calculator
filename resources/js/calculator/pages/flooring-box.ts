@@ -254,6 +254,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         trackAllowedCalculatorEvent(analytics, FLOORING_BOX_DEFINITION.analyticsEvents, {
             name: 'calculation_started',
             calculatorKey: FLOORING_BOX_DEFINITION.key,
+            payload: { unitSystem },
         });
         const rawInput = {
             included_areas: includedBuilder.readRaw(unitSystem),
@@ -271,6 +272,10 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
             trackAllowedCalculatorEvent(analytics, FLOORING_BOX_DEFINITION.analyticsEvents, {
                 name: 'calculation_validation_failed',
                 calculatorKey: FLOORING_BOX_DEFINITION.key,
+                payload: {
+                    unitSystem,
+                    validationErrorCodes: [...new Set(execution.result.errors.map((error) => error.code))],
+                },
             });
             return;
         }
@@ -280,6 +285,7 @@ function mount(root: HTMLElement, analytics: CalculatorAnalyticsAdapter): void {
         trackAllowedCalculatorEvent(analytics, FLOORING_BOX_DEFINITION.analyticsEvents, {
             name: 'calculation_succeeded',
             calculatorKey: FLOORING_BOX_DEFINITION.key,
+            payload: { unitSystem },
         });
     });
 

@@ -1,0 +1,13 @@
+{
+    "schemaVersion": "1.0.0",
+    "labTargets": {
+        "lcpMs": 2500,
+        "interactionProxyMs": 200,
+        "cls": 0.1
+    },
+    "bundleBudgets": {
+        "initialJavascriptGzipBytes": 40000,
+        "initialCssGzipBytes": 20000,
+        "largestLazyChunkGzipBytes": 70000
+    }
+}

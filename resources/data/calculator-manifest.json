@@ -597,7 +597,7 @@
     "sourceFiles": [
         {
             "path": "resources/js/calculator/analytics.ts",
-            "sha256": "267be0403d89b6035c96ded36f3e74f596ac6f0ccb2432111275a8eea95891f9"
+            "sha256": "7ad1e3eec6cdedca17bc037e3e3589f65f9eb20e163c15f4a2a3211b12120887"
         },
         {
             "path": "resources/js/calculator/catalog-validator.ts",
@@ -701,23 +701,23 @@
         },
         {
             "path": "resources/js/calculator/pages/drywall-screw.ts",
-            "sha256": "fb6979f86dbdc205b4707be54c01896182569875226f567165d798c25ea7e3af"
+            "sha256": "c879ce5295b97dc1500d7a67521db1b7374511d15b6cf5f2cbe60f81ed514496"
         },
         {
             "path": "resources/js/calculator/pages/fence-post-spacing.ts",
-            "sha256": "5814a599861090107f4c70d73de589a25dbd0d2f3e42e0b44e4635eb7ccfc437"
+            "sha256": "2a13a9609dfcb9c0ef962f92fb143073ca93fcd06e38875bb554fc92ab8fe113"
         },
         {
             "path": "resources/js/calculator/pages/flooring-box.ts",
-            "sha256": "14a96349f509870e2aec974a8e2645e9d3045e2b03927a8a517fce550bd9a99f"
+            "sha256": "abb75895ab19d2575bb06aad1476adbaf03e029f04e7761549e01fefa9c7a098"
         },
         {
             "path": "resources/js/calculator/pages/paver-base.ts",
-            "sha256": "b100b42c0d70c93130b39b8ee0c7a77160f6143999498cb40ab8511b37792238"
+            "sha256": "27dc56dda8eac35648d99ad7bcb118a61b5b6d5dbb4c056e5d484e167a3c3556"
         },
         {
             "path": "resources/js/calculator/pages/stage-8-generic.ts",
-            "sha256": "c5d3578cd1ab26391e83c8ca551d1161a46efaec5e28ac87e79d7314d7b1f330"
+            "sha256": "33c6ee34b202fba6aa1b01e9c91ad108f3652e3c473fb045d1f22c00d440c5cb"
         },
         {
             "path": "resources/js/calculator/paver-base-identifiers.ts",
@@ -792,5 +792,5 @@
             "sha256": "8f2926159edf0eb44acc2f6cf4379f78dba4aca4bbc0b50be14d87bd5625d244"
         }
     ],
-    "digest": "c9a55588b5b05e5f5393fd06df5706258f41d5afe14ec6d5895f323def286b0c"
+    "digest": "d9300ca8aae11cedd4b938157d5112f0354c845d21fd96b93c911fd20d3da432"
 }
