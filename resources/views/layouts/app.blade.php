@@ -32,6 +32,15 @@
         @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
             @vite(['resources/css/app.css', 'resources/js/app.ts'])
         @endif
+        <!-- Google tag (gtag.js) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-2998R8JHE0"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'G-2998R8JHE0');
+        </script>
     </head>
     <body class="min-h-screen bg-canvas text-ink antialiased" data-page-category="@yield('page_category', 'public')">
         <a class="skip-link" href="#main-content">Skip to content</a>
