@@ -34,7 +34,6 @@ final class SecurityHeaders
         ];
         if (app()->environment('production') && $request->isSecure()) {
             $policy[] = 'upgrade-insecure-requests';
-            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
         $response->headers->set('Content-Security-Policy', implode('; ', $policy));
