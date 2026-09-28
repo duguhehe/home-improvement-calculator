@@ -33,8 +33,8 @@
             @vite(['resources/css/app.css', 'resources/js/app.ts'])
         @endif
         <!-- Google tag (gtag.js) -->
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-2998R8JHE0"></script>
-        <script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-2998R8JHE0" nonce="{{ Vite::cspNonce() }}"></script>
+        <script nonce="{{ Vite::cspNonce() }}">
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
